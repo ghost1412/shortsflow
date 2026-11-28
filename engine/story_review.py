@@ -555,6 +555,14 @@ def creatures_as_figures(plan, report):
                 b["character"], b["emblem"] = who, ""
 
 
+POSSESSIVE = re.compile("\\b[\\w-]+[\u2019']s\\b")
+
+
+def _present(name, sentence):
+    """Is the character in this sentence, not only mentioned? "a house with an ogre's wife" names the wife, not the ogre: a possessive word is left out."""
+    return _named(name, POSSESSIVE.sub(" ", sentence))
+
+
 MAX_AGAIN = 6        # most extra appearances one video gets from show_again
 
 
@@ -572,8 +580,8 @@ def show_again(plan, script, report):
         for si, row in enumerate(plan["sections"]):
             if len(sents[si]) < 2 or any(b.get("character") == name for b in row["beats"]):
                 continue
-            named = [j for j, s in enumerate(sents[si], 1) if _named(name, s)]
-            k = next((j for j in named if _named(name, " ".join(sents[si][j - 1].split()[:4]))), named[0] if named else None)
+            named = [j for j, s in enumerate(sents[si], 1) if _present(name, s)]
+            k = next((j for j in named if _present(name, " ".join(sents[si][j - 1].split()[:4]))), named[0] if named else None)
             if k and len(again) < MAX_AGAIN and _put_on_screen(plan, {"section": si, "sentence": k, "count": len(sents[si])}, name):
                 again.append({"name": name, "section": si + 1, "sentence": k})
 

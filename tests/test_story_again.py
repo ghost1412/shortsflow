@@ -45,6 +45,17 @@ def test_the_sentence_where_the_wolf_is_the_subject_beats_an_earlier_mention_and
     assert [(a["section"], a["sentence"]) for a in report["again"]] == [(2, 2)]
 
 
+def test_a_possessive_names_somebody_else_the_ogres_wife_is_not_the_ogre():
+    script = {"sections": [{"narration": "Jack climbs it and finds a house with an ogre's wife. She warns him."},
+                           {"narration": "The ogre returns. Jack hides."}]}
+    p = {"characters": {"Jack": {"figure": "child"}, "Ogre": {"creature": "x.svg"}},
+         "sections": [{"beats": [beat(1, "Jack")], "props": []}, {"beats": [beat(1, "Jack")], "props": []}]}
+    report = {}
+    sr.show_again(p, script, report)
+    assert [b["character"] for b in p["sections"][0]["beats"]] == ["Jack"]                   # section 1 only names the ogre's wife
+    assert [(a["name"], a["section"]) for a in report["again"]] == [("Ogre", 2)]
+
+
 def test_the_wolf_is_shown_in_the_section_where_it_comes_for_real():
     p, report = plan(), {}
     sr.show_again(p, SCRIPT, report)
