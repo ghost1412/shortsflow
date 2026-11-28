@@ -450,11 +450,25 @@ def add_object_cards(plan_, script, drawn=()):
     return plan_
 
 
-def is_title(name, narration, cast=()):
+SMALL_WORDS = frozenset("of the a an and in on at to for with".split())
+
+
+def copies_the_narration(name, told):
+    """Is a card's title only a piece of what the narrator says? Four words or more of it, verbatim; three words when they are not written as a title (a copied
+    fragment has lower-case words in it: "The king, intrigued"; "The Golden Hen" is a title). `told` is the whole script's narration: a small model often moves
+    its cards one section off, so a fragment is looked for everywhere."""
+    words = str(name).split()
+    norm = lambda s: " ".join(re.findall(r"\w+", str(s).lower()))                          # noqa: E731
+    if len(words) < 3 or norm(name) not in norm(told):
+        return False
+    return len(words) >= 4 or any(w[:1].islower() and w.lower().strip(",.;:") not in SMALL_WORDS for w in words[1:])
+
+
+def is_title(name, narration, cast=(), told=None):
     """Can a card with no picture and no number stand on this title alone? Two words or more, a name from the cast, or one word the narration
     writes as a name (with a capital in the middle of a sentence). A single ordinary word on an empty screen ("Moment", "Who", "Girl") shows nothing."""
     words = name.split()
-    if len(words) >= 4 and " ".join(re.findall(r"\w+", name.lower())) in " ".join(re.findall(r"\w+", str(narration).lower())):
+    if copies_the_narration(name, told or narration):
         return False                                   # a card that only repeats what the narrator is saying shows nothing: the face on screen stays
     if len(words) != 1:
         return bool(words)
@@ -540,7 +554,7 @@ def check_plan(reply, script, library=None):
             heading = str(sec.get("title") or "").strip().lower()
             if not beat["character"] and not beat["big"] and not beat["emblem"] and heading and beat["name"].lower() == heading:
                 continue                                       # a card that only repeats the section's heading shows nothing
-            if beat["character"] or beat["big"] or beat["emblem"] or (beat["name"] and is_title(beat["name"], narration, chars)):
+            if beat["character"] or beat["big"] or beat["emblem"] or (beat["name"] and is_title(beat["name"], narration, chars, told)):
                 beats.append(beat)
         beats.sort(key=lambda x: x["sentence"])
         if not beats or beats[0]["sentence"] != 1:
