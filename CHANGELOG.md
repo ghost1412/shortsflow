@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look (small local model): an imp-like man is read as an imp (horns, fangs) and not left without a picture, and a crown stays only on a royal name (a miller was crowned).
+
 - Story look: a small model that glued the word narrator onto every name (millernarrator, kingnarrator) now gets them read as Miller and King.
 
 - Story look: a card whose title is only a piece of the narration is not made, wherever in the script the piece comes from (a small model moved its cards one section off): four words verbatim, or three that are not written as a title.

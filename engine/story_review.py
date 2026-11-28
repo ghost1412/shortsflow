@@ -71,14 +71,15 @@ ANIMAL_NOUNS = {"hen": "bird", "chicken": "bird", "rooster": "bird", "cock": "bi
                 "goose": "duck", "ox": "cow", "bull": "cow", "calf": "cow", "lamb": "sheep", "ram": "sheep", "rabbit": "hare", "bunny": "hare", "kitten": "cat",
                 "puppy": "dog", "piglet": "pig", "boar": "pig", "pony": "horse", "donkey": "horse", "stallion": "horse", "mare": "horse", "cobra": "snake",
                 "serpent": "snake", "viper": "snake", "toad": "frog", "turtle": "tortoise", "ape": "monkey"}
-MONSTER_NOUNS = {"ogre": ["fangs"], "troll": ["fangs"], "goblin": ["fangs"], "orc": ["fangs"], "monster": ["fangs"], "vampire": ["fangs"],
-                 "ghoul": ["fangs", "glowing_eyes"], "demon": ["horns", "glowing_eyes"], "devil": ["horns"]}
+MONSTER_NOUNS = {"ogre": ["fangs"], "troll": ["fangs"], "goblin": ["fangs"], "orc": ["fangs"], "monster": ["fangs"], "vampire": ["fangs"], "gremlin": ["fangs"],
+                 "ghoul": ["fangs", "glowing_eyes"], "demon": ["horns", "glowing_eyes"], "devil": ["horns"], "imp": ["horns", "fangs"], "fiend": ["horns", "fangs"]}
+GENERIC_WORDS = frozenset("man woman person creature being figure one thing like little small old big tiny strange odd".split())     # "imp-like man": the imp decides
 
 
 def _read_from_name(name, species, features):
     """(species, features) with what the name says added where the model gave none."""
     words = re.findall(r"[a-z]+", str(name).lower())
-    head = words[-1] if words else ""
+    head = next((w for w in reversed(words) if w not in GENERIC_WORDS), words[-1] if words else "")
     if species in ("", "human", "other") and not features:
         if head in story_art.story_beasts.ANIMALS:
             return head, features
@@ -522,6 +523,18 @@ def drop_unrelated_symbols(plan, report):
             gone.append({"name": title, "was": was, "section": si + 1, "sentence": b.get("sentence")})
 
 
+ROYAL_WORDS = frozenset("king queen prince princess emperor empress raja rani maharaja maharani sultan tsar czar pharaoh lord lady majesty royal".split())
+
+
+def crowns_only_on_royals(plan, report):
+    """A small model gave a crown to a miller. For a plan made on this PC a crown stays only on someone whose name is royal."""
+    fixed = report.setdefault("crowns", [])
+    for name, spec in plan["characters"].items():
+        if spec.get("headgear") == "crown" and not (set(re.findall(r"[a-z]+", name.lower())) & ROYAL_WORDS):
+            spec["headgear"] = "none"
+            fixed.append(name)
+
+
 def drop_stand_ins(plan, report):
     """A thing the review could not draw ("Beanstalk", "Harp") may still have a card titled with it and a symbol the planner picked as the nearest one (wings for
     a beanstalk, a crown for a house). That symbol says something else, so the card gives the screen back to the character before it, as for a rejected picture."""
@@ -608,6 +621,7 @@ def run(plan, script, ask, folder, drawn, vision=None, render=None):
     drop_stand_ins(plan, report)
     if plan.get("planned_locally"):              # a small model picks its symbols almost at random; a cloud model's are mostly apt, so those are left as they are
         drop_unrelated_symbols(plan, report)
+        crowns_only_on_royals(plan, report)
     creatures_as_figures(plan, report)
     show_again(plan, script, report)
     return report
@@ -619,6 +633,7 @@ def summary(report):
     lines += [f"- replaced: {r['was']} -> {r['now']} ({r['why']})" for r in report.get("replaced", [])]
     lines += [f"- removed: {r['was']} ({r['why']}; {r['no replacement because']})" for r in report.get("removed", [])]
     lines += [f"- added, it was missing: {r['name']} ({r['kind']})" for r in report.get("added", [])]
+    lines += [f"- {n} wore a crown and is not royal: the crown was taken off" for n in report.get("crowns", [])]
     lines += [f"- the card '{r['name']}' showed a {r['was']}, which has nothing to do with it, so the symbol was taken off (section {r['section']}, sentence {r['sentence']})" for r in report.get("symbols", [])]
     lines += [f"- the card for {r['name']} could not be drawn, so the {r['was']} the planner chose for it was taken off (section {r['section']}, sentence {r['sentence']})" for r in report.get("stand_ins", [])]
     lines += [f"- a card for {r['name']} showed a {r['was']}: the drawn {r['name']} is shown instead (section {r['section']}, sentence {r['sentence']})" for r in report.get("figures", [])]
