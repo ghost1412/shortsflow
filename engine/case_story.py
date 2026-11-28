@@ -454,6 +454,8 @@ def is_title(name, narration, cast=()):
     """Can a card with no picture and no number stand on this title alone? Two words or more, a name from the cast, or one word the narration
     writes as a name (with a capital in the middle of a sentence). A single ordinary word on an empty screen ("Moment", "Who", "Girl") shows nothing."""
     words = name.split()
+    if len(words) >= 4 and " ".join(re.findall(r"\w+", name.lower())) in " ".join(re.findall(r"\w+", str(narration).lower())):
+        return False                                   # a card that only repeats what the narrator is saying shows nothing: the face on screen stays
     if len(words) != 1:
         return bool(words)
     word = words[0]

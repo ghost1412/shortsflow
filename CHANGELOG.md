@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a card whose only content is a title that copies the narrator's words (four words or more) is not made; the character stays on screen.
+
 - Story look: a possessive does not put the character on screen (an ogre's wife is not the ogre).
 
 - Story look: a card that loses its picture hands the screen to the nearest character in the whole video, not a lone title on an empty backdrop; and when the model on this PC gives an unusable answer to a drawing request it is asked again after 2 seconds, not 35 (the long wait stays for a busy or rate-limited cloud model).
