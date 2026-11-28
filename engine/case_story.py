@@ -491,6 +491,15 @@ def first_named(chars, narration):
     return min(found)[1] if found else next(iter(chars or {}), None)
 
 
+def clean_name(name):
+    """A character's name without the word "narrator" or "storyteller" that a small model sometimes glues onto every name ("millernarrator" is Miller): a
+    narrator is never a person in the picture. Kept as it was when nothing of at least three letters is left."""
+    s = re.sub(r"(?i)narrator|storyteller", "", str(name or "")).strip(" -_.,")
+    if len(re.sub(r"\W", "", s)) < 3 or s.lower() in ("the", "and"):
+        return str(name or "")
+    return s[:1].upper() + s[1:] if s == s.lower() else s
+
+
 def check_plan(reply, script, library=None):
     """(plan, problem): the plan with only usable parts. {"characters": {name: spec}, "sections": [{"sky", "ground", "beats": [{"sentence", "character", "name", "role",
     "big", "label"}]}]}, one entry of sections per section of the script. A section the model left out gets a calm default, so a plan is never refused for that alone."""
@@ -501,7 +510,7 @@ def check_plan(reply, script, library=None):
     chars = dict(list(library.items())[:MAX_CHARACTERS])                          # saved people of this story need no new description
     raw_chars = data.get("characters") if isinstance(data.get("characters"), dict) else {}
     for name, spec in raw_chars.items():
-        name = _clip(name, MAX_NAME)
+        name = clean_name(_clip(name, MAX_NAME))
         if name and (name in chars or len(chars) < MAX_CHARACTERS):
             chars[name] = library.get(name) or story_art.clean_spec(spec)
     told = " ".join(str(s.get("narration") or "") for s in script["sections"])
@@ -532,7 +541,7 @@ def check_plan(reply, script, library=None):
             if not 1 <= k <= max(count, 1) or k in seen:
                 continue
             seen.add(k)
-            who = _clip(b.get("character"), MAX_NAME) if b.get("character") else ""
+            who = clean_name(_clip(b.get("character"), MAX_NAME)) if b.get("character") else ""
             if who in spelt:                                   # the beat, and its name plate, use the story's spelling too
                 b = dict(b, name=spelt[who] if str(b.get("name") or who) == who else b.get("name"))
                 who = spelt[who]
@@ -542,7 +551,7 @@ def check_plan(reply, script, library=None):
                 big = ""                                       # a figure only when the narration says it
             emblem = str(b.get("emblem") or "").strip().lower()
             mood = str(b.get("mood") or "").strip().lower()
-            name = _clip(b.get("name") or who, MAX_NAME)
+            name = clean_name(_clip(b.get("name") or who, MAX_NAME))
             if who and name.lower() != who.lower():
                 if name and not any(w in who.lower().split() for w in re.findall(r"[a-z]+", name.lower())):
                     who = ""                      # a title about someone or something else ("Abhimanyu" over Krishna's face): it is a card, not this face

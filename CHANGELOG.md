@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a small model that glued the word narrator onto every name (millernarrator, kingnarrator) now gets them read as Miller and King.
+
 - Story look: a card whose title is only a piece of the narration is not made, wherever in the script the piece comes from (a small model moved its cards one section off): four words verbatim, or three that are not written as a title.
 
 - Highlights video: its subtitle file (`--srt`) holds only the words said inside each moment, as the Shorts' files do (a sentence that began before the moment no longer shows its first words).
