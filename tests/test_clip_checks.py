@@ -25,7 +25,7 @@ def test_a_clip_that_stands_alone_gets_no_notes():
 def test_an_opening_on_a_pronoun_is_noted_with_the_next_sentence_as_the_try():
     notes = cc.notes_for_clip(GOOD, 18.0, 36.0)
     assert codes(notes) == ["opening"] and "It started" in notes[0]["text"]
-    assert "--start 22.5" in notes[0]["try"]
+    assert "--start 22.5" in notes[0]["try"] and notes[0]["set"] == {"start": 22.5}
 
 
 def test_an_opening_on_a_connective_is_noted():
@@ -36,7 +36,7 @@ def test_an_opening_on_a_connective_is_noted():
 def test_a_clip_cut_off_mid_thought_is_noted_with_the_last_full_sentence_as_the_try():
     segs = GOOD[:5] + [seg(31.5, "That is the story about the people and")]
     notes = cc.notes_for_clip(segs, 10.0, 34.7)
-    assert codes(notes) == ["ending"] and "--end" in notes[0]["try"]
+    assert codes(notes) == ["ending"] and "--end" in notes[0]["try"] and list(notes[0]["set"]) == ["end"]
 
 
 def test_long_silence_is_noted_unless_the_run_already_tightened():

@@ -84,6 +84,23 @@ def notes_text(card):
     return "**Worth a look:**\n" + "\n".join(lines) if lines else ""
 
 
+def note_edits(card):
+    """[(button label, {"start": s} or {"end": e})] for the notes of a clip that carry an exact time, for the buttons in its editor. Empty when the clip cannot be
+    re-rendered (no way to apply them) or no note has a time."""
+    if not card.get("can_rerender"):
+        return []
+    out = []
+    for n in card.get("notes") or []:
+        edit = n.get("set") if isinstance(n.get("set"), dict) else {}
+        for key, label in (("start", "Use this start"), ("end", "Use this end")):
+            try:
+                value = round(float(edit[key]), 1)
+            except (KeyError, TypeError, ValueError):
+                continue
+            out.append((f"{label}: {value} s", {key: value}))
+    return out
+
+
 def card_text(card):
     """Copy-paste text for posting: title, description and hashtags."""
     tags = " ".join("#" + t.lstrip("#").replace(" ", "") for t in card.get("tags") or [])

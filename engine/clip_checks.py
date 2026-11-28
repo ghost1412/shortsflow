@@ -57,11 +57,15 @@ def notes_for_clip(segments, start, end, tightened=False):
         later = _later_start(segments, start, end)
         out[-1]["try"] = (f"Start it at {later} s (--start {later} in the editor), or turn on --cold_open to lead with the strongest line." if later
                           else "Turn on --cold_open to lead with the strongest line, or move the start in the editor.")
+        if later:
+            out[-1]["set"] = {"start": later}                 # what the "Use this start" button of the clip's editor fills in
     if not cq.clean_ending(segments, start, end):
         last = " ".join(w for _, w in words[-5:])
         note = {"code": "ending", "text": f'It stops on "{last}", which needs more words after it: the speaker is cut off.'}
         earlier = _earlier_end(segments, start, end)
         note["try"] = (f"End it at {earlier} s (--end {earlier} in the editor)." if earlier else "Move the end to a full stop in the editor.")
+        if earlier:
+            note["set"] = {"end": earlier}
         out.append(note)
     pauses = cq.speech_gaps(segments, start, end, gap_min=0.7)
     if pauses >= PAUSE_NOTE_SECONDS and not tightened:

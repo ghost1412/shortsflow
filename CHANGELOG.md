@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Review cards: a note about a clip that carries an exact time (a later start, an earlier end) has a button in the clip's editor that fills in the start or end field; the re-render button stays yours.
+
 - Story look (small local model): names that glue a person's looks on (MillerTanBaldMan, kingblackcrownman) are read as Miller and King; real names such as Red Riding Hood or Whitebeard are left alone.
 
 - Story look (small local model): an imp-like man is read as an imp (horns, fangs) and not left without a picture, and a crown stays only on a royal name (a miller was crowned).

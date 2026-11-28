@@ -1961,6 +1961,8 @@ def build_ui():
                                         with gr.Row():
                                             t0 = gr.Number(value=c.get("start"), label="Start (seconds in the original video)", precision=1, minimum=0, interactive=True)
                                             t1 = gr.Number(value=c.get("end"), label="End (seconds)", precision=1, minimum=0, interactive=True)
+                                        for _lbl, _set in review.note_edits(c):        # what ShortsFlow noticed, as a one-click fill-in (the re-render button is still yours)
+                                            gr.Button(_lbl, size="sm").click(lambda a, b, e=_set: (e.get("start", a), e.get("end", b)), [t0, t1], [t0, t1])
                                         from shortsflow import timeline as _tl, word_edit as _we
                                         _words = _we.load_words(c["session_dir"])
                                         _total = _tl.source_length(_words, cards)
