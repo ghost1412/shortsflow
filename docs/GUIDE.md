@@ -96,6 +96,8 @@ Every mode and option: **[docs/FEATURES.md](FEATURES.md)**.
 - **Tighter and cleaner.** `--tighten` cuts silences, `--enhance auto` corrects the picture, `--enhance_audio` masters the sound.
 - **Framing that follows.** Face-tracked 9:16 crops, a cut to whoever seems to be speaking (judged from mouth movement, and from voice pitch when the two voices are clearly apart; with similar voices or a turned face it can show the wrong person or both), and the whole picture over a blurred copy for slides and screens.
 - **Your look.** Animated word-by-word captions, your logo and handle, and an editor to re-cut or restyle any clip.
+- **It checks its own clips.** When a clip opens on "It ..." or "And ...", stops in the middle of a thought, or keeps long silences, `clip_report.md` and the clip's review card in the app carry a "Worth a look" note with an exact start or end to try (in the editor, or `python -m engine.rerender SESSION_FOLDER CLIP_NUMBER --start SECONDS`). It is advice only: nothing is changed for you, and a clip with nothing to note shows nothing.
+- **Tell it what was wrong.** 👎 on a review card takes an optional reason: weak opening, wrong person shown, cut at the wrong place, captions, boring moment, or title. When one reason keeps coming up, the rating summary turns it into plain advice, such as "try `--cold_open`" or "try `--layout split`". Ratings stay on your PC.
 
 <p align="center">
   <img src="../assets/caption_previews/HORMOZI.jpg" width="120" alt="Hormozi caption style" />
@@ -216,6 +218,8 @@ A drawn host in the corner talks with the narration: the mouth follows the words
 ### Story videos (new, still rough)
 
 `--case template=story` makes a narrated tale drawn by code, with characters and gold name plates over painted skies. Before rendering, ShortsFlow reviews its own story: it tries to add people, creatures and objects the narration needs, replaces or removes pictures that do not fit, and lists what is still missing. Expect flat, still figures with one shared face shape, no action, and drawings that vary in quality. Main characters can be missing. **Animal stories do not work yet:** an animal can appear as a person or only as its name. With a small local model (we tried qwen2.5:7b) the pictures were mostly wrong or empty, even though the run reports success. Watch the result, and read the review file in the run folder, before you share it. [Details](FEATURES.md).
+
+**Narrator and model for a story.** `--case narrator=voice_server` speaks each section in its mood with the voice server on your PC (install it from the Voice-over card; a run starts it and stops it again). `--case narrator=gemini` is an online storyteller, and the narration text goes to Google (a small free daily quota; if it runs out the whole video uses the standard voice). `--case llm=local` plans and writes with a model on your PC only, so nothing leaves it: expect 15 to 25 minutes for a five-section draft, and pictures that need more checking, because a small model often picks the wrong age, symbols or creatures. ShortsFlow corrects what it can read from the names and the narration, and says what is still missing in `decisions.md`.
 
 **In the app:** **Case explainer**, story template card.
 
