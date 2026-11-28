@@ -110,14 +110,19 @@ def reel_parts(highlights, segment_folder, seconds=None):
 def reel_cues(parts, transcript_data, xf=0.0):
     """Subtitle cues [{start, end, text}] for the whole reel, on its own timeline: every transcript sentence part inside each moment."""
     cues, offset = [], 0.0
-    for start, _end, duration, *kept in parts:
+    from engine.pipeline import cue_text
+    for start, end, duration, *kept in parts:
         keeps = kept[0] if kept else None
         for seg in transcript_data.get("segments", []):
             moved = _kept_times(float(seg["start"]) - start, float(seg["end"]) - start, keeps)
             if moved is None:
                 continue
             s, e = moved
-            text = (seg.get("text") or "").strip()
+            if seg.get("words"):                    # a sentence that begins before the moment, or runs on after it, keeps only the words inside it
+                inside = [w for w in seg["words"] if isinstance(w, dict) and "start" in w and "end" in w and float(w["end"]) > start and float(w["start"]) < end]
+                text = cue_text({"words": inside, "text": ""})
+            else:
+                text = (seg.get("text") or "").strip()
             if e <= 0 or s >= duration or not text:
                 continue
             cues.append({"start": round(offset + max(0.0, s), 3), "end": round(offset + min(duration, e), 3), "text": text})
