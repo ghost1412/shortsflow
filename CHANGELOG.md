@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Case explainer and story scripts: the narrator no longer asks a question and answers it itself ('Why did he go? Because ...'): both prompts forbid it (a character may still ask one, as direct speech), and the log warns when a finished script does it anyway.
+
 - Story look: a card whose only content is a title that copies the narrator's words (four words or more) is not made; the character stays on screen.
 
 - Story look: a possessive does not put the character on screen (an ogre's wife is not the ogre).

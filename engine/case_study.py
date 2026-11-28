@@ -297,7 +297,8 @@ STORY_VOICE = (
     "- Only what happens INSIDE the story. Nothing about the story itself: no age, origin, author, collector, scholar, version, book or film, and no 'this is the story of'.\n"
     "- No introductions or biographies ('X was famous for ...'). A person is shown by what they do, say or want.\n"
     "- Short spoken sentences in everyday words, in the natural spoken form of the language (for Hindi, the Hindi people speak at home, not textbook Hindi).\n"
-    "- Make the listener wonder what comes next: now and then end on 'but then ...' or on a question the next sentences answer.\n"
+    "- Make the listener wonder what comes next: now and then end on 'but then ...'. The narrator TELLS: never ask a question and then answer it yourself "
+    "('Why did he go? Because ...'). A question is only ever asked by a character, as direct speech.\n"
     "- Where the sources say that someone said, asked, ordered or answered something, SAY IT AS DIRECT SPEECH: who speaks, then their words in quotation marks "
     "(Maya said, \"I will stay all night.\"), never 'Maya said that she would ...'. Keep the meaning. Do not invent talk, events, feelings or motives the sources do not give.\n"
     "- Name a person when they come in and whenever someone else starts acting; in the next sentence say 'he' or 'she' or leave it out, as people do when they talk. "
@@ -333,7 +334,7 @@ def build_prompt(topic, template, sources, layouts="auto", length="standard"):
                   "they say nothing about the subject itself. "
                   "VOICE: the narration is SPOKEN by a narrator talking to one viewer, not read from a report. Write the way a good presenter talks: short "
                   "sentences of 8 to 16 words, one idea each; contractions (it's, didn't, that's); speak to the viewer as \"you\" now and then (only the viewer: never a country, company or person in the story; do not open sections or sentence after sentence with \"You\"); "
-                  "at most once in the whole video turn a surprising point into a quick question and answer it, and never open a section by restating its question; say what a term means the first time in plain words "
+                  "never ask a question and then answer it yourself ('Why does it matter? Because ...'): say the point itself, and never open a section by restating its question; say what a term means the first time in plain words "
                   "instead of stacking jargon; link the sentences (but, then, and) so it flows as a story. Never start two sentences in a row the "
                   "same way, and no bullet-point phrasing. Use a cause word (that's why, because, so) ONLY when the sources state that very cause, and never add a "
                   "consequence, motive or comparison the sources do not give.", "", "One section per question, in this order:"]
@@ -772,8 +773,22 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
     if not sections:
         raise ValueError("Nothing usable was left in the script" + (" after the unsupported claims were removed." if dropped else "."))
     hook = make_hook(data.get("hook"), sections, source_text if sources else None, ask)
+    for sec in sections:
+        if self_answers(sec["narration"]):
+            print(f"[Warning] The narration of '{sec['title']}' asks a question and answers it itself; it reads like a script. Edit it, or write the script again.")
     return {"title": str(data.get("title") or topic).strip()[:120], "hook": hook, "verified": bool(sources),
             "sources": [{"id": s["id"], "ref": s["ref"]} for s in sources], "sections": sections, "dropped": dropped}
+
+
+def self_answers(narration):
+    """How many times the narrator asks a question outside quotation marks and answers it in the next sentence ("Why did he go? Because he was hungry.")."""
+    text = re.sub(r"[\"\u201c][^\"\u201d]*[\"\u201d]", " ", str(narration or ""))             # a character's question, in quotes, is allowed
+    found = 0
+    parts = [s for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s]
+    for first, second in zip(parts, parts[1:]):
+        if first.strip().endswith("?") and second.strip() and not second.strip().endswith("?"):
+            found += 1
+    return found
 
 
 HOOK_WORDS = 14
