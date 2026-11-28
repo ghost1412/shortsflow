@@ -14,6 +14,18 @@ def test_the_word_narrator_is_taken_off_a_name():
     assert cs.clean_name("Maya") == "Maya"
 
 
+def test_the_looks_a_small_model_glued_onto_a_name_are_taken_off():
+    assert cs.clean_name("MillerTanBaldMan") == "Miller"
+    assert cs.clean_name("Kingblackcrownman") == "King"
+    assert cs.clean_name("kingblackcrownman") == "King"
+    assert cs.clean_name("GirlLongBlackHair") == "Girl"
+
+
+def test_real_names_that_look_a_little_like_looks_are_left_alone():
+    for name in ("Red", "Mr. Brown", "Red Riding Hood", "Little Red", "Blue Beard", "Black Beauty", "Snow White", "Whitebeard", "Maria", "King Arthur", "The Miller", "Longfellow"):
+        assert cs.clean_name(name) == name
+
+
 def test_a_plan_with_narrator_names_is_read_as_the_people_it_names():
     spec = {"figure": "man"}
     reply = json.dumps({"characters": {"millernarrator": spec, "kingnarrator": spec},

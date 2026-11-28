@@ -491,10 +491,35 @@ def first_named(chars, narration):
     return min(found)[1] if found else next(iter(chars or {}), None)
 
 
+def _look_words():
+    """The words the drawing kit uses to describe a person (skin, hair, headgear, outfit, colours, figure, age)."""
+    values = [*story_art.FIGURES, *story_art.AGES, *story_art.SKIN, *story_art.HAIR, *story_art.HAIR_COLOURS, *story_art.HEADGEAR, *story_art.FACIAL_HAIR,
+              *story_art.OUTFITS, *story_art.COLOURS]
+    return {w for v in values for w in v.split("_") if len(w) >= 3 and w != "none"} | {"hair", "skin", "eyes", "face", "outfit", "clothes"}
+
+
+def _unglued(name):
+    """A name a small model made by gluing the person's looks onto it ("MillerTanBaldMan", "kingblackcrownman") without them: "Miller", "king". A name that does
+    not look glued (three or more capitalised parts, or one long word that ends in at least two look words) is returned as it is."""
+    looks = _look_words()
+    parts = re.findall(r"[A-Z][a-z]*|[a-z]+", name) if " " not in name else []
+    if len(parts) >= 3 and "".join(parts) == name and any(p[0].isupper() for p in parts[1:]):
+        kept = [parts[0]] + [p for p in parts[1:] if p.lower() not in looks]
+        return "".join(kept) if len(kept) < len(parts) else name
+    word, cut = name, 0
+    while len(name) >= 10 and " " not in word:
+        tail = next((w for w in sorted(looks, key=len, reverse=True) if word.lower().endswith(w) and len(word) - len(w) >= 3), None)
+        if not tail:
+            break
+        word, cut = word[:-len(tail)], cut + 1
+    return word if cut >= 2 else name
+
+
 def clean_name(name):
-    """A character's name without the word "narrator" or "storyteller" that a small model sometimes glues onto every name ("millernarrator" is Miller): a
-    narrator is never a person in the picture. Kept as it was when nothing of at least three letters is left."""
+    """A character's name without what a small model glues onto it: the word "narrator" or "storyteller" ("millernarrator" is Miller: a narrator is never a person
+    in the picture), or the person's looks ("MillerTanBaldMan" is Miller). Kept as it was when nothing of at least three letters is left."""
     s = re.sub(r"(?i)narrator|storyteller", "", str(name or "")).strip(" -_.,")
+    s = _unglued(s)
     if len(re.sub(r"\W", "", s)) < 3 or s.lower() in ("the", "and"):
         return str(name or "")
     return s[:1].upper() + s[1:] if s == s.lower() else s

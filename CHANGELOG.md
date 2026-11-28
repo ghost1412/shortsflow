@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look (small local model): names that glue a person's looks on (MillerTanBaldMan, kingblackcrownman) are read as Miller and King; real names such as Red Riding Hood or Whitebeard are left alone.
+
 - Story look (small local model): an imp-like man is read as an imp (horns, fangs) and not left without a picture, and a crown stays only on a royal name (a miller was crowned).
 
 - Story look: a small model that glued the word narrator onto every name (millernarrator, kingnarrator) now gets them read as Miller and King.
