@@ -68,3 +68,10 @@ def test_a_complaint_from_the_ranking_model_is_a_note_and_not_the_reason_a_clip_
     assert [n["code"] for n in notes[0]] == ["longer"] and "editor" in notes[0][0]["try"]
     row = clip_report.build_rows(highlights, [], [], str(tmp_path), notes=notes)[0]
     assert "Needs an extension" not in row["reason"] and "longer" not in row["reason"] and "Worth" not in row["reason"] and row["notes"]
+
+
+def test_a_clip_under_fifteen_seconds_gets_a_note():
+    segs = [seg(10.0, "Why does nobody talk about this problem?"), seg(13.5, "Because the answer is surprisingly simple and quite old.")]
+    notes = cc.notes_for_clip(segs, 10.0, 24.6)
+    assert "short" in codes(notes) and "15" not in notes[-1]["text"] and "editor" in [n for n in notes if n["code"] == "short"][0]["try"]
+    assert "short" not in codes(cc.notes_for_clip(GOOD, 10.0, 35.0))

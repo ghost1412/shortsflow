@@ -13,7 +13,8 @@ import json
 import os
 import re
 
-PAUSE_NOTE_SECONDS = 3.0       # silence inside the clip (pauses of 0.7 s or more) that is worth a note
+SHORT_CLIP_SECONDS = 15.0     # a clip shorter than this gets a note
+PAUSE_NOTE_SECONDS = 3.0      # silence inside the clip (pauses of 0.7 s or more) that is worth a note
 LATER_START_MAX = 6.0          # a suggested start must be within this many seconds of the current one
 EARLIER_END_MAX = 8.0          # a suggested end must be within this many seconds before the current one
 MIN_LEFT = 12.0                # a suggestion never leaves less than this much clip
@@ -68,6 +69,9 @@ def notes_for_clip(segments, start, end, tightened=False):
         if earlier:
             note["set"] = {"end": earlier}
         out.append(note)
+    if end - start < SHORT_CLIP_SECONDS:
+        out.append({"code": "short", "text": f"It is only {end - start:.0f} s long: a clip this short rarely holds attention or finishes its idea.",
+                    "try": "Move the end later (or the start earlier) in the editor."})
     pauses = cq.speech_gaps(segments, start, end, gap_min=0.7)
     if pauses >= PAUSE_NOTE_SECONDS and not tightened:
         out.append({"code": "pauses", "text": f"About {pauses:.0f} s of it is silence.", "try": "Run again with --tighten to cut the pauses."})

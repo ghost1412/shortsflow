@@ -62,6 +62,8 @@ def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_
         length = e - s
         if i == 0 or s < duration * 0.25 or not (min_teaser <= length <= max_teaser):
             continue
+        if e >= duration - 1.0:
+            continue                                      # the clip's own last sentence: the viewer would hear it first and again as the ending
         if len(text.split()) < 4 or _is_leadin(text, 6):
             continue
         if _points_back(text):
