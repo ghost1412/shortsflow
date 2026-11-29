@@ -575,3 +575,18 @@ def test_a_section_that_repeats_an_earlier_one_is_asked_for_again():
         return rows(same)
     script = cs.write_script("Acme breach", template, [{"id": "S1", "ref": "r", "text": SRC}], ask, length="short")
     assert any("(nothing yet)" in q for q in asked) and script["sections"][1]["narration"] == own
+
+
+def test_a_story_section_that_only_talks_about_the_tale_is_asked_for_again():
+    template = cs.load_template("story")[:1]
+    survey = "In some versions, helpful doves roosting in a tree shake down the clothing she needs. Other variants have her helped by talking animals from her past life."
+    own = "A girl cleaned the hearth every day. Her stepmother gave her the hardest work. She dreamed of the festival at the palace in the evening light."
+    seen = []
+
+    def ask(prompt):
+        if prompt.startswith("Write more narration"):
+            seen.append(prompt)
+            return json.dumps({"narration": own})
+        return json.dumps({"title": "T", "sections": [{"id": template[0]["id"], "narration": survey, "on_screen": ["Hearth"], "cites": ["S1"]}]})
+    script = cs.write_script("Cinderella", template, [{"id": "S1", "ref": "r", "text": SRC + " " + own}], ask, length="short")
+    assert seen and script["sections"][0]["narration"] == own

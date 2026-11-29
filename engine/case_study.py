@@ -670,6 +670,11 @@ def picture_names_for(title, narration, topic, ask):
 MIN_NARRATION = {"short": 20, "standard": 35, "long": 50}       # spoken words a section needs at each length (the scorecard calls fewer thin)
 
 
+def repeated_copy(text, sections):
+    """True when `text` has the same words as an earlier section's narration."""
+    return norm_words(text) in {norm_words(s["narration"]) for s in sections}
+
+
 def norm_words(text):
     """A section's words without case or punctuation: two narrations with the same value are the same text."""
     return " ".join(re.findall(r"[a-z0-9']+", str(text).lower()))
@@ -709,13 +714,18 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
         if any(s.get("scene") == "story" for s in template):
             narration = story_clean(narration, final=sec is template[-1])
         repeated = bool(narration) and any(s.get("scene") == "story" for s in template) and norm_words(narration) in {norm_words(s["narration"]) for s in sections}
-        if repeated:
-            narration = ""                    # the model gave this section the words of an earlier one (the last section copying the first): ask for its own
+        about_only = bool(narration) and any(s.get("scene") == "story" for s in template) and bool(ABOUT_THE_TALE.search(narration))     # story_clean keeps a section that is ALL about the tale ("in some versions ...")
+        written = narration
+        if repeated or about_only:
+            repeated = True
+            narration = ""                    # the model gave this section the words of an earlier one (the last section copying the first), or only talk about the tale: ask for its own
         if sources:
             narration, cut = clean_narration(narration, source_text)
             dropped += [{"section": sec["id"], "sentence": s, "unsupported": bad} for s, bad in cut]
             if (narration or cut or repeated) and len(narration.split()) < MIN_NARRATION.get(length, 35):      # too little, cut by the check or written short: one more try, each new sentence checked again
                 narration = refill_narration(sec["title"], narration, topic, source_text, ask, length)
+        if repeated and not narration and written and not repeated_copy(written, sections):
+            narration = clean_narration(written, source_text)[0] if sources else written                # the second try gave nothing: the model's own words are better than a missing section
         labels = [str(x).strip()[:80] for x in (row.get("on_screen") or []) if str(x).strip()][:6] if isinstance(row.get("on_screen"), list) else []
         if sources:
             labels = cut_labels([x for x in labels if not unsupported(x, source_text)], narration, cut)

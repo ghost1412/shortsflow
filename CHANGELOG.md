@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a section that is only talk about the tale ("in some versions ...") is asked for again, as one that repeats an earlier section is; the model's own words stay when the second try gives nothing.
+
 - Voice server narrator: speaks slower and with more variety by default (pace 0.25, variety 0.9; `SHORTSFLOW_VOICE_PACE` and `SHORTSFLOW_VOICE_VARIETY` change them) after the owner found the old delivery robotic. The installed server is updated the next time it starts.
 
 - Story look: sentences that survey the tale ("in other versions ...", "the protagonist is ...") are removed from a told story's narration.
