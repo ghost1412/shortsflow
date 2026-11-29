@@ -23,3 +23,10 @@ def _private_home(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("SHORTSFLOW_ICONS", str(home / "icons"))
     monkeypatch.setenv("SHORTSFLOW_CHARACTERS", str(home / "characters"))
     monkeypatch.setenv("SHORTSFLOW_STORY_OBJECTS", str(home / "story_objects"))
+
+
+@pytest.fixture(autouse=True)
+def _fresh_model_failure_count():
+    """Each test starts with no model counted as given up on (engine.story_objects.patiently)."""
+    from engine import story_objects
+    story_objects.forget_failures()

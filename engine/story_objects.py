@@ -47,14 +47,27 @@ def rows_of(data, key):
 LOCAL_WAIT = 2               # the model on this PC that gave an unusable answer is not busy or rate-limited: asking again at once costs nothing
 
 
-def patiently(call, label, local=None):
+GIVE_UP_AFTER = 2           # this many complete failures in a row for one kind of model, and it is not asked again in this run (a spent daily quota does not come back in minutes)
+_FAILED = {}                # label -> complete failures in a row, this run
+
+
+def forget_failures():
+    """Start a run with a clean count (the tests, and a long-lived app that renders again)."""
+    _FAILED.clear()
+
+
+def patiently(call, label, local=None, give_up=False):
     """call() until it gives something usable: a model that raises or answers nothing is asked again after a wait. None when it never does.
+    `give_up` (the image model that checks drawings): after GIVE_UP_AFTER complete failures in a row it is not asked again in this run.
     `local()` says whether the model that just answered runs on this PC: its unusable answer (not an error) is asked again after LOCAL_WAIT seconds, not BUSY_WAIT."""
+    if give_up and _FAILED.get(label, 0) >= GIVE_UP_AFTER:
+        return None                                   # it gave nothing the last times: not asked again, so the run does not wait on it for every picture
     for attempt in range(BUSY_TRIES):
         wait = BUSY_WAIT
         try:
             got = call()
             if got is not None:
+                _FAILED[label] = 0
                 return got
             why = "no usable answer"
             if local and local():
@@ -64,7 +77,9 @@ def patiently(call, label, local=None):
         if attempt + 1 < BUSY_TRIES:
             print(f"[Log] The {label} did not answer ({why}); trying again in {wait} s.")
             time.sleep(wait)
-    print(f"[Warning] The {label} gave nothing usable after {BUSY_TRIES} tries ({why}).")
+    _FAILED[label] = _FAILED.get(label, 0) + 1
+    print(f"[Warning] The {label} gave nothing usable after {BUSY_TRIES} tries ({why})."
+          + (" Not asking it again in this run." if give_up and _FAILED[label] >= GIVE_UP_AFTER else ""))
     return None
 
 
@@ -158,7 +173,7 @@ def describe_all(documents, folder, vision, render=None, feeling=False):
             return None
         with open(sheet, "rb") as f:
             picture = f.read()
-        answers = patiently(lambda: read_answer(ask_image([picture], model, prompt=look_question(len(batch), feeling)), len(batch)), "image model")
+        answers = patiently(lambda: read_answer(ask_image([picture], model, prompt=look_question(len(batch), feeling)), len(batch)), "image model", give_up=True)
         if answers is None:
             return None
         out += [answers.get(n, "nothing recognisable") for n in range(1, len(batch) + 1)]

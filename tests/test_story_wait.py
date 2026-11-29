@@ -30,3 +30,17 @@ def test_an_error_always_waits_the_long_time_even_from_the_local_model(monkeypat
 def test_a_usable_answer_is_returned_at_once(monkeypatch):
     monkeypatch.setattr(so.time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("must not wait")))
     assert so.patiently(lambda: [1], "x", local=lambda: True) == [1]
+
+
+def test_a_model_that_failed_twice_in_a_row_is_not_asked_again_in_the_run(monkeypatch):
+    so.forget_failures()
+    monkeypatch.setattr(so.time, "sleep", lambda s: None)
+    calls = []
+    for _ in range(so.GIVE_UP_AFTER):
+        assert so.patiently(lambda: calls.append(1), "cloud image model", give_up=True) is None
+    asked = len(calls)
+    assert asked == so.GIVE_UP_AFTER * so.BUSY_TRIES
+    assert so.patiently(lambda: calls.append(1), "cloud image model", give_up=True) is None and len(calls) == asked      # no new call
+    assert so.patiently(lambda: "ok", "another model") == "ok"                                              # another kind of model is still asked
+    so.forget_failures()
+    assert so.patiently(lambda: "ok", "cloud image model") == "ok"
