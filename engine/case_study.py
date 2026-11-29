@@ -702,7 +702,7 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
             continue
         narration = str(row.get("narration") or "").strip()
         if any(s.get("scene") == "story" for s in template):
-            narration = story_clean(narration)
+            narration = story_clean(narration, final=sec is template[-1])
         if sources:
             narration, cut = clean_narration(narration, source_text)
             dropped += [{"section": sec["id"], "sentence": s, "unsupported": bad} for s, bad in cut]
@@ -785,14 +785,26 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
 ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?)\b", re.I)
 
 
-def story_clean(narration):
+LITTLE_DOES = re.compile(r",?\s*(?:but|and|yet)?\s*little does \w+ know\b[^.!?]*", re.I)
+FORESHADOW = re.compile(r"\b(?:will|would) (?:eventually|later|soon|one day|someday)\b|\bin the end\b|\bultimately\b|\beventually\b|\bhappily ever after\b|\bas we will see\b", re.I)
+
+
+def story_clean(narration, final=True):
     """A told story's narration without what the story rules forbid and a small model writes anyway: sentences about the tale itself ("the fable teaches us ...",
     "despite the ambiguity of its moral"), and a quotation mark that was opened and never closed (the speech then runs into the narration: it is closed after the
-    sentence that holds the speech). Always keeps something: a narration that is only about the tale is returned as it was."""
+    sentence that holds the speech). Before the last section (`final` False) it also cuts foreshadowing, which tells the ending early: the clause "but little does
+    she know ..." and sentences with "will eventually", "in the end", "happily ever after". Always keeps something: a narration that is only about the tale (or
+    only foreshadowing) is returned as it was."""
     text = str(narration or "").strip()
+    original = text
+    if not final:
+        text = LITTLE_DOES.sub("", text).strip()
+        text = re.sub(r"\s+([.!?])", r"\1", text)
+        if text and not re.search(r"[.!?]$", text):
+            text += "."
     parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
-    kept = [s for s in parts if not ABOUT_THE_TALE.search(s)]
-    text = " ".join(kept) if kept else text
+    kept = [s for s in parts if not ABOUT_THE_TALE.search(s) and (final or not FORESHADOW.search(s))]
+    text = " ".join(kept) if kept else original
     if text.count('"') % 2 == 1:
         start = text.rfind('"')
         end = next((m.end() for m in re.finditer(r"[.!?]", text[start:])), None)

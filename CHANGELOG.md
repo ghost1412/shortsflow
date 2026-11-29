@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story scripts: before the last section, foreshadowing that tells the ending early is cut (the clause 'but little does she know ...', and sentences with 'will eventually', 'in the end', 'happily ever after').
+
 - Story scripts: sentences about the tale itself (a moral, a fable, a lesson, versions) are removed from the narration, and a quotation mark left open is closed after the speech.
 
 - Case scorecard: a new column counts the sections where the narrator asks a question and answers it itself, and a script with any fails the check (the narration style rule).
