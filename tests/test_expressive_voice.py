@@ -131,3 +131,25 @@ def test_word_times_that_do_not_look_like_speech_are_spread_by_word_length_and_t
     assert not ev.covers(bad, "Tiny nitrogen " + "w " * 8)
     out = ev.align("Tiny nitrogen and oxygen", bad[:2] + [{"word": "x", "start": 22.52, "end": 23.0}])
     assert len(out) == 4 and out[0]["start"] == 0.0 and all(o["end"] - o["start"] < 11 for o in out) and out[1]["start"] < out[2]["start"] < out[3]["start"]
+
+
+def test_pace_and_variety_are_sent_to_the_server_only_when_set(monkeypatch, tmp_path):
+    from engine import expressive_voice as ev
+    sent = []
+
+    def post(url, body):
+        sent.append(body)
+        return b"RIFF" + b"0" * 2000
+    monkeypatch.setattr(ev.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("stop")) if False else type("R", (), {"returncode": 0})())
+    for env in ("SHORTSFLOW_VOICE_PACE", "SHORTSFLOW_VOICE_VARIETY"):
+        monkeypatch.delenv(env, raising=False)
+    for pace in (None, "0.3"):
+        if pace:
+            monkeypatch.setenv("SHORTSFLOW_VOICE_PACE", pace)
+            monkeypatch.setenv("SHORTSFLOW_VOICE_VARIETY", "bad")
+        try:
+            ev.speak("Hello there.", str(tmp_path / "a.mp3"), str(tmp_path / "a.json"), post=post, listen=lambda *a, **k: [])
+        except Exception:
+            pass
+    assert "cfg_weight" not in sent[0] and "temperature" not in sent[0]
+    assert sent[1]["cfg_weight"] == 0.3 and "temperature" not in sent[1]

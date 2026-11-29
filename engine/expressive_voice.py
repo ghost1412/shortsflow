@@ -255,6 +255,12 @@ def speak(text, out_audio, out_subs, sample=None, mood=None, first=False, url=No
     Raises RuntimeError when the server fails. `post(url, body) -> wav bytes` and `listen(audio, text) -> heard words` replace the network
     and Whisper (tests)."""
     body = {"input": text, "exaggeration": mood_strength(mood, first)}
+    for key, env in (("cfg_weight", "SHORTSFLOW_VOICE_PACE"), ("temperature", "SHORTSFLOW_VOICE_VARIETY")):      # tuning: a lower pace value speaks slower and more evenly, a higher variety value varies more
+        try:
+            if os.getenv(env):
+                body[key] = float(os.environ[env])
+        except ValueError:
+            pass
     if language_of(text) != "en":
         body["language"] = language_of(text)              # the server then uses its multilingual voice model
     if sample and os.path.isfile(sample):

@@ -81,7 +81,9 @@ class Handler(BaseHTTPRequestHandler):
             if not text:
                 return self._send(400, b'{"error": "no text"}')
             language = str(data.get("language") or "en").lower()
-            kwargs = {"exaggeration": float(data.get("exaggeration", 0.5)), "cfg_weight": 0.5}
+            kwargs = {"exaggeration": float(data.get("exaggeration", 0.5)), "cfg_weight": float(data.get("cfg_weight", 0.5))}
+            if data.get("temperature") is not None:
+                kwargs["temperature"] = float(data["temperature"])
             if language != "en":
                 kwargs["language_id"] = language
             if data.get("sample_audio_b64"):
