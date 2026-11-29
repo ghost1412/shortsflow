@@ -19,6 +19,7 @@ assets/subs.json
 !package.json
 !package-lock.json
 !docs/gold/*.json
+!tests/data/*.json
 !tsconfig.json
 !**/package.json
 !**/package-lock.json
