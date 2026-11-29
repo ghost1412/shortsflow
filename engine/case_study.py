@@ -701,6 +701,8 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
         if not row:
             continue
         narration = str(row.get("narration") or "").strip()
+        if any(s.get("scene") == "story" for s in template):
+            narration = story_clean(narration)
         if sources:
             narration, cut = clean_narration(narration, source_text)
             dropped += [{"section": sec["id"], "sentence": s, "unsupported": bad} for s, bad in cut]
@@ -778,6 +780,24 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
             print(f"[Warning] The narration of '{sec['title']}' asks a question and answers it itself; it reads like a script. Edit it, or write the script again.")
     return {"title": str(data.get("title") or topic).strip()[:120], "hook": hook, "verified": bool(sources),
             "sources": [{"id": s["id"], "ref": s["ref"]} for s in sources], "sections": sections, "dropped": dropped}
+
+
+ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?)\b", re.I)
+
+
+def story_clean(narration):
+    """A told story's narration without what the story rules forbid and a small model writes anyway: sentences about the tale itself ("the fable teaches us ...",
+    "despite the ambiguity of its moral"), and a quotation mark that was opened and never closed (the speech then runs into the narration: it is closed after the
+    sentence that holds the speech). Always keeps something: a narration that is only about the tale is returned as it was."""
+    text = str(narration or "").strip()
+    parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
+    kept = [s for s in parts if not ABOUT_THE_TALE.search(s)]
+    text = " ".join(kept) if kept else text
+    if text.count('"') % 2 == 1:
+        start = text.rfind('"')
+        end = next((m.end() for m in re.finditer(r"[.!?]", text[start:])), None)
+        text = text[:start + end] + '"' + text[start + end:] if end else text + '"'
+    return text
 
 
 def self_answers(narration):

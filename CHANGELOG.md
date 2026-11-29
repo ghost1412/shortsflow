@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story scripts: sentences about the tale itself (a moral, a fable, a lesson, versions) are removed from the narration, and a quotation mark left open is closed after the speech.
+
 - Case scorecard: a new column counts the sections where the narrator asks a question and answers it itself, and a script with any fails the check (the narration style rule).
 
 - Review cards: a note about a clip that carries an exact time (a later start, an earlier end) has a button in the clip's editor that fills in the start or end field; the re-render button stays yours.
