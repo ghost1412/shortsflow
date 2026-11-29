@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Speaker switching: an offline bench (`scripts/speaker_bench.py record|replay`) saves the numbers of a clip once (faces, mouth motion, loudness, pitch: no footage) and replays the decision and shot rules on them in seconds, scoring time on the person who talks, on the wrong person and on the split view; the decision step is now its own function (`speaker_focus.decide_speakers`).
+
 - Shorts: a caption line no longer ends on a word that leans on the next one ("the", "to", "from", "and"): on the four test transcripts that cut such line endings from about 25% of lines to about 5% (KARAOKE, NEON, BAR, MARKER, SIMPLE, TYPEWRITER styles; not yet seen in a render).
 
 - Shorts/Highlights: the cold open no longer leads with a sentence that opens on a connective ("And then after that ..."); `scripts/reel_bench.py` now also prints whether `--cold_open` would find a clean teaser on each reel and which sentence it would use.

@@ -262,6 +262,20 @@ def diarize_by_pitch(f0, loud, visual):
     return [voice_to_face[labels[i]] if labels[i] >= 0 and loud[i] > 0.15 else None for i in range(len(f0))]
 
 
+def decide_speakers(samples, env, f0=None):
+    """Who is talking, sample by sample ("L" / "R" / "split" / None), from the measurements alone: by pitch when the two voices are clearly different (e.g. a man and a woman:
+    it beat mouth motion on real footage, 92 % vs 45 % of speaking time on a two-person interview), else from mouth motion. `f0` is the pitch track, None when it could not be made.
+    The offline bench (scripts/speaker_bench.py) replays this on saved numbers."""
+    decisions = None
+    if env is not None and f0 is not None and len(f0) >= len(samples):
+        decisions = diarize_by_pitch(f0[:len(samples)], [float(env[min(i, len(env) - 1)]) for i in range(len(samples))], [s["faces"] for s in samples])
+        if decisions:
+            print("[Log] Active speaker: voices separated by pitch")
+    if decisions is None:
+        decisions = _motion_decisions(samples, env)       # same-pitch voices / no usable audio
+    return decisions
+
+
 def plan_speaker_shots(video_path, start, end, ffmpeg_exe=None):
     """
     Returns a list of shots [{"start", "end", "target": "L"|"R"|"split", "cx": {"L": x, "R": x}}]
@@ -280,20 +294,7 @@ def plan_speaker_shots(video_path, start, end, ffmpeg_exe=None):
 
     env = _audio_envelope(video_path, start, end, SAMPLE_FPS, ffmpeg_exe)
 
-    # 0. Voices with clearly different pitch (e.g. a man and a woman) are told apart by audio; this beat
-    #    mouth-motion on real footage (92 % vs 45 % of speaking time on a two-person interview).
-    decisions = None
-    if env is not None:
-        f0 = _pitch_track(video_path, start, end, SAMPLE_FPS, ffmpeg_exe)
-        if f0 is not None and len(f0) >= len(samples):
-            decisions = diarize_by_pitch(f0[:len(samples)], [float(env[min(i, len(env) - 1)]) for i in range(len(samples))],
-                                         [s["faces"] for s in samples])
-            if decisions:
-                print("[Log] Active speaker: voices separated by pitch")
-
-    # 1. Raw per-sample decision from mouth motion (same-pitch voices / no usable audio)
-    if decisions is None:
-        decisions = _motion_decisions(samples, env)
+    decisions = decide_speakers(samples, env, f0=_pitch_track(video_path, start, end, SAMPLE_FPS, ffmpeg_exe) if env is not None else None)
 
     # 2. Shots with minimum dwell and switch persistence
     shots = shots_from_decisions([s["t"] for s in samples], decisions, end - start)
