@@ -241,6 +241,8 @@ def request(script, known):
         + known_line +
         "Describe each person, god, ANIMAL or creature who acts in the narration, at most " + str(MAX_CHARACTERS) + ", as a bust. Use the look the story's tradition gives them. "
         "Write every name exactly as the narration writes it, in the same alphabet (never an English spelling for a Hindi name), and list each one once. "
+        "A person the narration names only by their part (the attacker, the employee, the doctor, the farmer) is a person too: list them by that part, as one person each "
+        "(\"Attacker\", \"Employee\"), and show them on the beats where they act. A story with no face for the people who do things shows only cards. "
         "Everything a viewer reads (names, card titles, roles and labels) is in the language of the narration. "
         "species: human for a person or god; for an animal (or a being with an animal's head, who may also wear clothes) the nearest of " + ", ".join(story_art.SPECIES[1:]) + ". Never draw an animal as a human. "
         f"An animal also takes coat_colour ({', '.join(story_art.story_beasts.COATS)}) and outfit \"none\" unless it wears clothes in the story. A monster takes what makes it one: "

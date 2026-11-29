@@ -155,3 +155,13 @@ def test_a_saved_first_name_is_not_taken_for_a_person_with_that_first_name_and_a
     assert cs.clearly_named("Jack", "Jack climbed the beanstalk. Jack ran home.")
     assert not cs.clearly_named("Jack", "That night, Jack Dorsey said it was bad.")
     assert cs.clearly_named("Jack", "Jack Dorsey spoke. Then Jack went home.")
+
+
+def test_a_dropped_card_gives_the_screen_to_the_face_before_it_not_to_one_named_later():
+    from engine import story_review as sr
+    face = lambda n, s: {"sentence": s, "character": n, "name": n, "role": "", "mood": "", "emblem": "", "big": "", "label": ""}
+    card = {"sentence": 1, "character": None, "name": "Double Bitcoin", "role": "", "mood": "", "emblem": "box", "big": "", "label": ""}
+    plan = {"characters": {}, "sections": [{"beats": [face("Elon Musk", 1)]}, {"beats": [card, face("Jack Dorsey", 4)]}]}
+    assert sr._nearest_face(plan, 1, 0)["character"] == "Elon Musk"                # the earlier section's face, not Jack who is only named in sentence 4
+    plan2 = {"characters": {}, "sections": [{"beats": [card, face("Jack Dorsey", 4)]}]}
+    assert sr._nearest_face(plan2, 0, 0)["character"] == "Jack Dorsey"             # nobody before: the one after

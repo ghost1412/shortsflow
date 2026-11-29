@@ -199,3 +199,10 @@ def test_the_browser_app_offers_every_template_the_pipeline_has():
     assert [value for _, value in web_args.CASE_TEMPLATE_CHOICES] == list(case_options.TEMPLATES)       # the list was once typed by hand and missed three
     assert "c_template = gr.Dropdown(web_args.CASE_TEMPLATE_CHOICES" in (Path(__file__).resolve().parent.parent / "webui.py").read_text(encoding="utf-8")
     assert "template=story" in web_args.case_args("A tale", template="story", formats=("9:16",))
+
+
+def test_the_plan_prompt_asks_for_people_named_only_by_their_part():
+    from engine import case_story as cs
+    script = {"title": "T", "sections": [{"id": "a", "title": "One", "narration": "An attacker called an employee. The employee typed a password."}]}
+    prompt = cs.request(script, {})
+    assert "names only by their part" in prompt and "Attacker" in prompt and "shows only cards" in prompt

@@ -211,14 +211,16 @@ def _pictures(plan, script, drawn):
 
 
 def _nearest_face(plan, si, i, skip=None):
-    """The beat of the character nearest to beat `i` of section `si`: one before it in that section, one after it, then the last in an earlier section, then the
-    first in a later one. `skip` is a name that must not be chosen. None when no character is on screen anywhere."""
+    """The beat of the character nearest to beat `i` of section `si`: one before it in that section, else the last one in an earlier section (the story goes on with
+    the face it had), else one after it in that section, then the first in a later one. A face that comes LATER is the last choice: it would stand on the screen
+    before the story reaches the person. `skip` is a name that must not be chosen. None when no character is on screen anywhere."""
     def ok(b):
         return b.get("character") and b["character"] != skip
     beats = plan["sections"][si]["beats"]
-    found = next((b for b in reversed(beats[:i]) if ok(b)), None) or next((b for b in beats[i + 1:] if ok(b)), None)
+    found = next((b for b in reversed(beats[:i]) if ok(b)), None)
     for row in reversed(plan["sections"][:si]):
         found = found or next((b for b in reversed(row["beats"]) if ok(b)), None)
+    found = found or next((b for b in beats[i + 1:] if ok(b)), None)
     for row in plan["sections"][si + 1:]:
         found = found or next((b for b in row["beats"] if ok(b)), None)
     return found

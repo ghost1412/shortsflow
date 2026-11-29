@@ -4,6 +4,10 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: the plan prompt asks for people the narration names only by their part (the attacker, the employee) as people, shown on the beats where they act, so a story is not all cards.
+
+- Story look: when a card is dropped, the screen goes to the face before it, then the last face of an earlier section, and only then to one that comes later; before, a person named only in a section's last sentence (Jack Dorsey) stood on the screen for the whole section.
+
 - Story look: the script prompt asks not to say the same word for a person or thing again and again ("the hackers ... the hackers"), and the decisions report lists the words a section uses more than twice.
 
 - Story look: a saved object drawing is also found when a card's name (two words or more) is held by a saved drawing's longer name ("Fake VPN" finds "fake company VPN"), so a drawing made for a thing is not missed over its spelling.
