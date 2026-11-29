@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a section of a told story that uses one word more than three times ("the attackers ... the attackers") is rewritten once, keeping every fact; the rewrite is kept only when it repeats less, still passes the source check and is not much shorter.
+
 - Story look: the key symbol also fits cards about passwords, logins, access and accounts.
 
 - Story look: a new built-in title-card object, a stack of gold coins (money, bitcoin, payment, loot), and a card whose symbol does not fit its title now gets the built-in symbol whose meaning words contain a whole word of the title ("Double Bitcoin" gets the coins, "Beanstalk" the tree) before it is dropped.

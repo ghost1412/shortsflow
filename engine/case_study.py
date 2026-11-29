@@ -802,6 +802,8 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
     if any(s.get("scene") == "story" for s in template):         # again, now that the source check and the refill (which asks the model for more sentences) are done
         for i, sec in enumerate(sections):
             sec["narration"] = story_clean(sec["narration"], final=(i == len(sections) - 1))
+        for i, sec in enumerate(sections):
+            sec["narration"] = vary_repeats(sec, topic, source_text if sources else None, ask, final=(i == len(sections) - 1))
     hook = make_hook(data.get("hook"), sections, source_text if sources else None, ask)
     for sec in sections:
         if self_answers(sec["narration"]):
@@ -858,6 +860,41 @@ def repeated_words(narration, limit=2):
             continue
         counts[w[:-1] if w.endswith("s") and len(w) > 4 else w] = counts.get(w[:-1] if w.endswith("s") and len(w) > 4 else w, 0) + 1
     return sorted(((w, n) for w, n in counts.items() if n > limit), key=lambda x: (-x[1], x[0]))
+
+
+REWRITE_PROMPT = ('Rewrite this narration of the section "{title}" of a video about: {topic}' + chr(10) + chr(10) + "Narration:" + chr(10) + "{text}" + chr(10) + chr(10)
+    + "The word(s) {words} come back too often. Keep every fact and the order of events; say each person or thing once by its name or role, then say he, she, they, "
+    "the caller, the group or what they did next. Do not add any fact. About the same length. Reply with raw JSON only: {{\"narration\": \"...\"}}")
+
+
+REPEAT_LIMIT = 3      # a noun used more often than this in one section is asked to be said another way, once
+
+
+def vary_repeats(section, topic, source_text, ask, final=False):
+    """The section's narration, rewritten once when one word comes back more than REPEAT_LIMIT times ("the attackers ... the attackers ..."): the model is asked to keep every
+    fact and to say he, she, they or what was done instead. The rewrite is taken only when it holds fewer repeats, still passes the source check and the story rules, and is
+    not much shorter; any failure keeps the narration as it was."""
+    text = section.get("narration", "")
+    found = repeated_words(text, REPEAT_LIMIT)
+    if not found:
+        return text
+    words = ", ".join(w for w, _ in found[:3])
+    try:
+        reply = ask(REWRITE_PROMPT.format(title=section.get("title", ""), topic=topic, text=text, words=words))
+        data = parse_reply(reply)
+        new = str(data.get("narration") or "").strip() if isinstance(data, dict) else ""
+    except Exception:
+        return text
+    if not new:
+        return text
+    new = story_clean(new, final=final)
+    if source_text:
+        new, cut = clean_narration(new, source_text)
+        if cut:
+            return text
+    if len(new.split()) < 0.8 * len(text.split()) or sum(n for _, n in repeated_words(new, REPEAT_LIMIT)) >= sum(n for _, n in found):
+        return text
+    return new
 
 
 def self_answers(narration):

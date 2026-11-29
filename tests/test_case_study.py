@@ -600,3 +600,19 @@ def test_the_story_prompt_asks_for_the_names_the_story_gives():
 def test_the_story_prompt_tells_an_incident_as_it_happened_to_people():
     prompt = cs.build_prompt("A hack", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": SRC}], "auto")
     assert "real event or incident" in prompt and "Follow one person or one small group" in prompt and "Do not read out dates, clock times" in prompt
+
+
+def test_a_noun_used_too_often_in_a_section_is_rewritten_once():
+    section = {"title": "The call", "narration": "The attackers called. The attackers asked for a code. The attackers got in. The attackers posted a message to everyone."}
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return json.dumps({"narration": "The attackers called. They asked for a code. They got in. Then they posted a message to everyone."})
+    out = cs.vary_repeats(section, "A hack", None, ask)
+    assert out.startswith("The attackers called. They asked") and len(asked) == 1 and "attacker" in asked[0]
+    ok = {"title": "t", "narration": "The attackers called. They asked. They got in."}
+    assert cs.vary_repeats(ok, "A hack", None, lambda p: 1 / 0) == ok["narration"]            # nothing repeats: the model is not asked
+    assert cs.vary_repeats(section, "A hack", None, lambda p: "no json") == section["narration"]   # an unusable answer keeps the text
+    worse = lambda p: json.dumps({"narration": "The attackers called. The attackers asked. The attackers got in. The attackers posted. The attackers left."})
+    assert cs.vary_repeats(section, "A hack", None, worse) == section["narration"]            # not better: keeps the text
