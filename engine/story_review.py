@@ -510,6 +510,10 @@ EMBLEM_MEANS = {
     "box": "box chest treasure gift casket secret trap mystery jar vault",
     "skull": "skull death dead die kill killed doom danger curse poison grave bones fatal murder",
     "mountain": "mountain hill peak cliff summit volcano climb journey obstacle quest height",
+    "castle": "castle palace ball festival feast court throne kingdom king queen prince princess tower fortress home mansion",
+    "slipper": "slipper shoe shoes slippers glass foot footprint fit fitted fits",
+    "key": "key keys lock locked unlock door secret open opened",
+    "tree": "tree trees forest woods wood beanstalk branch branches orchard apple apples fruit climb",
     "wings": "wings wing fly flying flight escape freedom bird angel swift dove butterfly feather eagle soar",
 }
 

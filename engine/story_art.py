@@ -570,7 +570,7 @@ def backdrop_svg(sky="sunset", ground="battlefield", w=1080, h=1920, seed=3):
 
 # ---------------------------------------------------------------- emblems (600 x 600): the object of a title card
 
-EMBLEMS = ("wheel", "spear", "arrow", "bow", "sun", "crown", "sword", "fire", "lightning", "box", "skull", "mountain", "wings")
+EMBLEMS = ("wheel", "spear", "arrow", "bow", "sun", "crown", "sword", "fire", "lightning", "box", "skull", "mountain", "wings", "castle", "slipper", "key", "tree")
 
 
 def emblem_svg(kind, colour="#f0c15a"):
@@ -632,6 +632,25 @@ def emblem_svg(kind, colour="#f0c15a"):
             return "".join(f'<path d="M{300 + d * 18} {250 + i * 34} Q{300 + d * (150 + i * 6)} {120 + i * 58} {300 + d * (272 - i * 24)} {150 + i * 76} Q{300 + d * (160 - i * 8)} {250 + i * 56} {300 + d * 18} {300 + i * 30} Z" '
                            f'fill="{light if i % 2 else gold}" stroke="{dark}" stroke-width="7"/>' for i in range(5))
         body = wing(-1) + wing(1) + f'<ellipse cx="300" cy="320" rx="22" ry="96" fill="{dark}"/>'
+    elif kind == "castle":
+        body = (f'<rect x="130" y="250" width="340" height="290" fill="{gold}"/><rect x="130" y="250" width="170" height="290" fill="{light}" opacity="0.35"/>'
+                f'<rect x="70" y="170" width="110" height="370" fill="{gold}"/><rect x="420" y="170" width="110" height="370" fill="{gold}"/>'
+                f'<path d="M60 170 L125 60 L190 170 Z" fill="{dark}"/><path d="M410 170 L475 60 L540 170 Z" fill="{dark}"/>'
+                + "".join(f'<rect x="{x}" y="226" width="34" height="34" fill="{gold}"/>' for x in (140, 208, 276, 344, 412))
+                + f'<path d="M250 540 L250 420 Q300 360 350 420 L350 540 Z" fill="{dark}"/><rect x="105" y="270" width="26" height="60" rx="12" fill="{dark}"/><rect x="469" y="270" width="26" height="60" rx="12" fill="{dark}"/>')
+    elif kind == "slipper":                # a glass slipper
+        body = (f'<path d="M110 330 Q120 230 200 210 L250 200 Q300 330 400 350 Q520 360 520 430 Q520 480 450 480 L170 480 Q110 480 110 420 Z" fill="{light}" opacity="0.85" stroke="{dark}" stroke-width="12" stroke-linejoin="round"/>'
+                f'<path d="M110 330 Q120 230 200 210 L250 200 Q290 300 330 340 L170 380 Z" fill="#ffffff" opacity="0.45"/>'
+                f'<rect x="150" y="480" width="40" height="60" rx="10" fill="{dark}"/><path d="M180 270 L240 262" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>'
+                f'<circle cx="450" cy="320" r="10" fill="#ffffff"/><circle cx="500" cy="270" r="7" fill="#ffffff"/><circle cx="420" cy="260" r="6" fill="#ffffff"/>')
+    elif kind == "key":
+        body = (f'<circle cx="170" cy="200" r="120" fill="none" stroke="{dark}" stroke-width="64"/><circle cx="170" cy="200" r="120" fill="none" stroke="{gold}" stroke-width="44"/>'
+                f'<rect x="250" y="260" width="300" height="48" rx="16" transform="rotate(35 250 260)" fill="{gold}" stroke="{dark}" stroke-width="10"/>'
+                f'<path d="M420 400 L470 440 L440 480 L400 448 Z M480 460 L520 490 L494 524 L456 496 Z" fill="{gold}" stroke="{dark}" stroke-width="10" stroke-linejoin="round"/>')
+    elif kind == "tree":
+        body = (f'<path d="M270 560 L280 330 L320 330 L330 560 Z" fill="{dark}"/><path d="M290 420 L220 350 M310 400 L390 330" stroke="{dark}" stroke-width="22" stroke-linecap="round"/>'
+                f'<circle cx="300" cy="200" r="150" fill="{gold}"/><circle cx="190" cy="270" r="100" fill="{gold}"/><circle cx="410" cy="270" r="100" fill="{gold}"/>'
+                f'<circle cx="250" cy="160" r="60" fill="{light}" opacity="0.5"/><circle cx="360" cy="230" r="14" fill="#d83a3a"/><circle cx="240" cy="260" r="14" fill="#d83a3a"/><circle cx="320" cy="140" r="14" fill="#d83a3a"/>')
     if not body:
         return ""
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">{body}</svg>'
