@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a creature the narration names at least twice (the wolf of a wolf story) joins the cast when the model's list of what must be seen left it out, and is shown where the narration names it. The cloud-planned wolf had no wolf on screen.
+
 - Shorts: a cold open never uses the clip's own last sentence (the viewer heard it first and again as the ending), and a clip under 15 seconds gets a note in the report and the review card.
 
 - Story scripts: the cleanup runs again after the source check and the refill (the refill asked the model for more sentences and brought foreshadowing back), a connective before 'little does he know' goes with it, and a hook of more than one sentence is refused (one line; abbreviations and initials do not count as a sentence end).

@@ -579,6 +579,31 @@ def _present(name, sentence):
 MAX_AGAIN = 6        # most extra appearances one video gets from show_again
 
 
+MAX_NAMED_CREATURES = 2
+MIN_MENTIONS = 2
+
+
+def add_named_creatures(plan, script, report):
+    """A creature the narration names again and again (the wolf of a wolf story) joins the cast when the model's list of what must be seen left it out. Read from the
+    narration only: an animal the kit can draw, or a monster noun, named at least MIN_MENTIONS times and not already in the cast. show_again then puts it on
+    screen where the narration names it."""
+    told = " ".join(str(s.get("narration") or "") for s in script["sections"]).lower()
+    words = re.findall(r"[a-z]+", told)
+    known = {**{a: (a, []) for a in story_art.story_beasts.ANIMALS}, **{n: (sp, []) for n, sp in ANIMAL_NOUNS.items()},
+             **{n: ("human", list(f)) for n, f in MONSTER_NOUNS.items()}}
+    added = report.setdefault("named_creatures", [])
+    for noun in sorted({w for w in words if w in known}, key=lambda w: -words.count(w)):
+        if len(added) >= MAX_NAMED_CREATURES or words.count(noun) < MIN_MENTIONS:
+            continue
+        if any(_same(n, noun) or noun in re.findall(r"[a-z]+", n.lower()) for n in plan["characters"]):
+            continue
+        species, features = known[noun]
+        item = {"name": noun.title(), "also": [], "kind": "creature", "species": species, "features": features, "tone": "threatening" if species == "human" or noun in ("wolf", "snake") else "neutral"}
+        who = _from_parts(plan, item)
+        if who:
+            added.append({"name": who, "mentions": words.count(noun)})
+
+
 def show_again(plan, script, report):
     """A person or creature of the cast comes back on screen in every section whose narration names them. The review above lists each one ONCE, at the
     first sentence that names it, so a wolf that is only named at the start is never drawn when it kills the sheep, or when "the real wolf appeared".
@@ -623,6 +648,7 @@ def run(plan, script, ask, folder, drawn, vision=None, render=None):
         drop_unrelated_symbols(plan, report)
         crowns_only_on_royals(plan, report)
     creatures_as_figures(plan, report)
+    add_named_creatures(plan, script, report)
     show_again(plan, script, report)
     return report
 
@@ -637,6 +663,7 @@ def summary(report):
     lines += [f"- the card '{r['name']}' showed a {r['was']}, which has nothing to do with it, so the symbol was taken off (section {r['section']}, sentence {r['sentence']})" for r in report.get("symbols", [])]
     lines += [f"- the card for {r['name']} could not be drawn, so the {r['was']} the planner chose for it was taken off (section {r['section']}, sentence {r['sentence']})" for r in report.get("stand_ins", [])]
     lines += [f"- a card for {r['name']} showed a {r['was']}: the drawn {r['name']} is shown instead (section {r['section']}, sentence {r['sentence']})" for r in report.get("figures", [])]
+    lines += [f"- added to the cast because the narration names it {r['mentions']} times and the list of what must be seen left it out: {r['name']}" for r in report.get("named_creatures", [])]
     lines += [f"- shown again where the narration names them: {r['name']} (section {r['section']}, sentence {r['sentence']})" for r in report.get("again", [])]
     lines += [f"- STILL MISSING: {r['name']} ({r['kind']}): {r['why']}" for r in report.get("left", [])]
     lines += [f"- note: {n}" for n in report.get("notes", [])]

@@ -89,3 +89,23 @@ def test_the_number_of_extra_appearances_is_limited():
     report = {}
     sr.show_again(p, many, report)
     assert len(report["again"]) <= sr.MAX_AGAIN
+
+
+def test_a_creature_named_again_and_again_joins_the_cast_when_the_model_left_it_out():
+    script = {"sections": [{"narration": "A boy shouted wolf for fun. Nobody came."},
+                           {"narration": "The wolf ate the sheep. The boy cried. The wolf came back."}]}
+    p = {"characters": {"Boy": {"figure": "child"}}, "sections": [{"beats": [beat(1, "Boy"), beat(2, "Boy")], "props": []}, {"beats": [beat(1, "Boy")], "props": []}]}
+    report = {}
+    sr.add_named_creatures(p, script, report)
+    assert "Wolf" in p["characters"] and p["characters"]["Wolf"]["species"] == "wolf" and report["named_creatures"][0]["name"] == "Wolf"
+    sr.show_again(p, script, report)
+    assert [b["character"] for b in p["sections"][1]["beats"]][0] == "Wolf"                  # the sentence where the wolf is the subject
+
+
+def test_a_creature_named_once_or_already_in_the_cast_is_not_added():
+    script = {"sections": [{"narration": "A bird sang. The wolf ran away."}, {"narration": "The wolf was gone. The dog slept. The dog woke."}]}
+    p = {"characters": {"Boy": {}, "Dog": {"species": "dog"}}, "sections": []}
+    report = {}
+    sr.add_named_creatures(p, script, report)
+    assert "Dog" in p["characters"] and "Bird" not in p["characters"]                         # the bird is named once; the dog was already there
+    assert [r["name"] for r in report["named_creatures"]] == ["Wolf"] and len(p["characters"]) == 3
