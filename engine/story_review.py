@@ -518,7 +518,7 @@ EMBLEM_MEANS = {
     "coin": "coin coins money bitcoin cash gold payment payments dollar dollars pay paid price prices fortune wealth rich riches crypto currency loot ransom",
     "castle": "castle palace ball festival feast court throne kingdom king queen prince princess tower fortress home mansion",
     "slipper": "slipper shoe shoes slippers glass foot footprint fit fitted fits",
-    "key": "key keys lock locked unlock door secret open opened",
+    "key": "key keys lock locked unlock unlocked door secret open opened password passwords login credentials access account accounts restored",
     "tree": "tree trees forest woods wood beanstalk branch branches orchard apple apples fruit climb",
     "wings": "wings wing fly flying flight escape freedom bird angel swift dove butterfly feather eagle soar",
 }

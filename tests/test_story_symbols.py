@@ -61,3 +61,7 @@ def test_a_card_whose_symbol_does_not_fit_gets_the_symbol_that_does():
     report = {}
     sr.drop_unrelated_symbols(plan, report)
     assert plan["sections"][0]["beats"][1]["emblem"] == "coin" and plan["sections"][0]["beats"][1]["character"] is None and report["symbols"][0]["now"] == "coin"
+
+
+def test_access_and_account_cards_get_the_key():
+    assert sr.better_symbol("Accounts Returned") == "key" and sr.better_symbol("Stolen Password") == "key" and sr.better_symbol("Quiet Night") is None
