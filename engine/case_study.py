@@ -793,7 +793,7 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
             "sources": [{"id": s["id"], "ref": s["ref"]} for s in sources], "sections": sections, "dropped": dropped}
 
 
-ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?)\b", re.I)
+ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?|(?:other|some|many|different) (?:versions|variants|tellings)|variants? of|the protagonist)\b", re.I)
 
 
 LITTLE_DOES = re.compile(r",?\s*(?:\b(?:however|but|and|yet|still|though)\b,?)?\s*little does \w+ know\b[^.!?]*", re.I)

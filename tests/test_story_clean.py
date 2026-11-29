@@ -32,3 +32,9 @@ def test_the_cleanup_only_runs_for_a_story_template_and_the_prompt_scene_kinds_a
     plain_t = [{"id": "a", "title": "A", "question": "q", "scene": "checklist"}]
     assert "moral" not in st.write_script("t", story_t, [], lambda p: reply)["sections"][0]["narration"]
     assert "moral" in st.write_script("t", plain_t, [], lambda p: reply)["sections"][0]["narration"]
+
+
+def test_a_sentence_about_other_versions_or_the_protagonist_is_removed():
+    from engine import case_study as cs
+    out = cs.story_clean("The stepmother keeps her in the kitchen. In other versions, she is driven from home. The protagonist is a young girl.")
+    assert out == "The stepmother keeps her in the kitchen."
