@@ -207,6 +207,13 @@ def title_chapters(chapters, highlights, transcript_segments, ask=None):
             t = keyword_title(texts[i])
         c["title"] = t or f"Part {i + 1}"
     chapters[0]["title"] = chapters[0]["title"] or "Intro"
+    seen = set()
+    for i, c in enumerate(chapters):             # two chapters with one title tell a viewer nothing about where to jump: the later one gets its own keywords, else a number
+        key = c["title"].strip().lower()
+        if key in seen:
+            alt = keyword_title(texts[i])
+            c["title"] = alt if alt and alt.strip().lower() not in seen else f"{c['title']} ({i + 1})"
+        seen.add(c["title"].strip().lower())
     return chapters
 
 

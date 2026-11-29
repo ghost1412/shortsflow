@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Highlights: two chapters never get the same title; the later one gets its own keywords, else a number.
+
 - Story look: a section of a told story that uses one word more than three times ("the attackers ... the attackers") is rewritten once, keeping every fact; the rewrite is kept only when it repeats less, still passes the source check and is not much shorter.
 
 - Story look: the key symbol also fits cards about passwords, logins, access and accounts.

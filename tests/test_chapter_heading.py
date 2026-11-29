@@ -52,3 +52,14 @@ def test_a_small_model_that_cannot_title_every_chapter_at_once_is_asked_for_the_
 
 def test_junk_filler_words_are_not_keywords():
     assert ch.keyword_title("being being while around kidney kidney kidney stones stones") == "Kidney, Stones"
+
+
+def test_two_chapters_never_share_a_title(monkeypatch):
+    from engine import chapters as ch
+    segs = [{"start": 0, "end": 60, "text": "space patents inventions astronauts"}, {"start": 60, "end": 120, "text": "exercise treadmill muscles bones"}]
+    chaps = [{"start": 0.0, "end": 60.0}, {"start": 60.0, "end": 120.0}]
+    monkeypatch.setattr(ch, "llm_titles", lambda texts, ask=None: ["Space patents", "Space patents"])
+    monkeypatch.setattr(ch, "grounded_title", lambda title, text: True)
+    monkeypatch.setattr(ch, "chapter_text", lambda c, h, s, limit=600: "exercise treadmill muscles bones" if c["start"] else "space patents inventions astronauts")
+    out = ch.title_chapters(chaps, [], segs)
+    assert out[0]["title"].lower() == "space patents" and out[1]["title"].lower() != out[0]["title"].lower()
