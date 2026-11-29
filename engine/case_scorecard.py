@@ -66,6 +66,7 @@ def score(script, length="standard"):
         "empty_sections": sum(1 for s in sections if s.get("scene") != "animation" and not [l for l in (s.get("on_screen") or []) if str(l).strip()]),
         "thin_sections": sum(1 for s in sections if len(str(s.get("narration", "")).split()) < MIN_WORDS.get(length, MIN_WORDS["standard"])),
         "removed_sentences": len(script.get("dropped") or []),
+        "self_answers": sum(case_study.self_answers(s.get("narration", "")) for s in sections),        # the narrator asks a question and answers it itself
         "verified": bool(script.get("verified")),
         "words": words,
         "seconds": round(words / WORDS_PER_SECOND),
@@ -77,17 +78,17 @@ def passes(m):
     the icons pop in on time), no date or exponent on a counter card, a real hook, no section without labels and no thin narration. A checklist in the middle
     is not a failure by itself (a section with no readable figures is meant to become one); the "fallbacks" column only reports how many there are."""
     return bool(m["picture_sections"] >= 1 and m["abstract_labels"] <= 1 and m["spoken_labels"] * 2 >= m["picture_labels"] and m["bad_counter_labels"] == 0
-                and m["hook_ok"] and m.get("empty_sections", 0) == 0 and m.get("thin_sections", 0) == 0)
+                and m["hook_ok"] and m.get("empty_sections", 0) == 0 and m.get("thin_sections", 0) == 0 and m.get("self_answers", 0) == 0)
 
 
 def table(results):
     """A markdown table of {topic: metrics (or an error string)} with a closing line."""
-    lines = ["| topic | written by | pictures | drawable labels | spoken labels | bad counters | hook | fallbacks | empty | thin | removed | seconds | result |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| topic | written by | pictures | drawable labels | spoken labels | bad counters | hook | fallbacks | empty | thin | removed | self-answers | seconds | result |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     ok = 0
     for topic, m in results.items():
         if not isinstance(m, dict):
-            lines.append(f"| {topic} | {m} |  |  |  |  |  |  |  |  |  |  | no script |")
+            lines.append(f"| {topic} | {m} |  |  |  |  |  |  |  |  |  |  |  | no script |")
             continue
         n = m["picture_labels"]
         drawable = f"{n - m['abstract_labels']}/{n}" if n else "-"
@@ -95,7 +96,8 @@ def table(results):
         good = passes(m)
         ok += good
         lines.append(f"| {topic} | {m.get('model', '?')} | {m['picture_sections']} | {drawable} | {spoken} | {m['bad_counter_labels']} | {'ok' if m['hook_ok'] else 'BAD'} | "
-                     f"{m['fallbacks']} | {m.get('empty_sections', 0)} | {m.get('thin_sections', 0)} | {m['removed_sentences']} | {m['seconds']} | {'pass' if good else 'FAIL'} |")
+                     f"{m['fallbacks']} | {m.get('empty_sections', 0)} | {m.get('thin_sections', 0)} | {m['removed_sentences']} | {m.get('self_answers', 0)} | {m['seconds']} | "
+                     f"{'pass' if good else 'FAIL'} |")
     lines += ["", f"{ok} of {len(results)} topics pass every check."]
     local = [t for t, m in results.items() if isinstance(m, dict) and m.get("model") == "local fallback"]
     if local:

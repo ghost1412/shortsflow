@@ -97,3 +97,12 @@ def test_thin_narration_and_sections_without_labels_fail_and_the_model_that_wrot
     assert sc.run(["rainbow"], str(tmp_path / "c"), llm="local", runner=runner("x"), log=lambda m: None)["rainbow"]["model"] == "local fallback"
     text = sc.table({"rainbow": cloud["rainbow"], "sky": fell["rainbow"]})
     assert "| rainbow | cloud |" in text and "| sky | local fallback |" in text and "Written by the model on this PC" in text and "sky" in text.split("Written by the model on this PC")[1]
+
+
+def test_a_narrator_that_asks_and_answers_itself_is_counted_and_fails_the_script():
+    import copy
+    script = copy.deepcopy(GOOD)
+    script["sections"][1]["narration"] = "Why does light bend inside a drop? Because water slows it down. " + PAD
+    m = sc.score(script)
+    assert m["self_answers"] == 1 and sc.score(GOOD)["self_answers"] == 0 and sc.passes(sc.score(GOOD)) and not sc.passes(m)
+    assert "self-answers" in sc.table({"rainbow": dict(m, model="cloud")}).splitlines()[0]
