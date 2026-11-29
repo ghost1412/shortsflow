@@ -50,3 +50,14 @@ def test_apply_turns_takes_the_asker_off_the_screen_while_the_answer_goes_on():
     out = sf.apply_turns(times, decisions, [(2.5, 5.0, 2.0)])
     assert out[:5] == decisions[:5] and out[5] == "L" and out[6] == "split" and out[7] == "split" and out[8] == "L" and out[10] == "R"      # only inside the window, only the asker
     assert sf.apply_turns(times, [None] * 12, [(2.5, 5.0, 2.0)]) == [None] * 12                 # nobody known to be the asker: nothing changes
+
+
+def test_the_turn_rule_does_no_harm_on_the_second_saved_clip():
+    """A second Leonelli stretch: the interviewer asks 1.6-3.8 s, the guest answers 4.5-18.6 s. The camera holds the guest (L) all clip, so 2.2 s of the question is on the
+    wrong person with or without the rule; the rule must not make it worse."""
+    data = json.load(open(os.path.join(ROOT, "tests", "data", "speaker_leonelli_clip2.json"), encoding="utf-8"))
+    truth = [tuple(x) for x in data["truth"]]
+    before = sb.score(sb.shots_of(data, turns=False), truth, data["length"])
+    after = sb.score(sb.shots_of(data, turns=True), truth, data["length"])
+    assert after["wrong"] <= before["wrong"] and after["right"] >= before["right"] - 0.3
+    assert before["right_pct"] >= 80
