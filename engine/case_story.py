@@ -652,6 +652,9 @@ def reviewed(plan_, script, ask, session_dir, folder, drawn, vision=None, render
     """(report, plan) after ShortsFlow's own review (engine/story_review.py). The reviewed plan and its drawings are kept with the run, so a resumed run, or its
     other shape, shows the same thing without reviewing again. A review that fails leaves the plan as it was and says so."""
     from engine import story_review
+    if os.getenv("SHORTSFLOW_STORY_REVIEW", "on").lower() == "off":
+        print("[Log] Story review: skipped (--case story_review=off); the plan is used as the model made it.")
+        return {"checked": 0, "needed": [], "replaced": [], "removed": [], "added": [], "left": [], "notes": ["the review was skipped (story_review=off)"]}, plan_
     key = hashlib.sha1((_key(script, "any") + json.dumps(plan_, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     path = os.path.join(session_dir, "story_review.json")
     try:

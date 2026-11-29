@@ -233,6 +233,7 @@ def run(args, target_bitrate=None, target_preset=None):
     from engine import case_render as cr
 
     opts = _options(args)
+    os.environ["SHORTSFLOW_STORY_REVIEW"] = opts["story_review"]            # read by engine.case_story.reviewed
     formats = opts["formats"].split(",")
     draft = bool(opts["draft"])
     resume = opts["resume"]

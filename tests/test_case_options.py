@@ -72,3 +72,12 @@ def test_the_command_line_has_two_case_flags_not_one_per_option():
     import re
     flags = re.findall(r'add_argument\("(--case\w*)"', main)
     assert sorted(flags) == ["--case", "--case_file"]
+
+
+def test_story_review_can_be_switched_off(monkeypatch):
+    from engine import case_story
+    assert co.parse()["story_review"] == "on" and co.parse(["story_review=off"])["story_review"] == "off"
+    monkeypatch.setenv("SHORTSFLOW_STORY_REVIEW", "off")
+    plan = {"characters": {}, "sections": []}
+    report, got = case_story.reviewed(plan, {"sections": []}, None, "unused", "unused", {})
+    assert got is plan and report["checked"] == 0 and "skipped" in report["notes"][0]
