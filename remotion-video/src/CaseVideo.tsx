@@ -1163,7 +1163,9 @@ const AutoFit: React.FC<{ children: React.ReactNode; room?: number }> = ({ child
   );
 };
 
-const Captions: React.FC<{ words: Props["words"]; accent: string; pill: string }> = ({ words, accent, pill }) => {
+const LEANS_FORWARD = new Set(["a", "an", "the", "of", "to", "from", "in", "on", "at", "by", "for", "with", "and", "or", "but", "that", "as", "into", "than", "so", "his", "her", "their", "its", "my", "your", "our"]);
+
+const Captions: React.FC<{ words: Props["words"]; accent: string; pill: string }> =({ words, accent, pill }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { u, h } = useUnit();
@@ -1174,7 +1176,13 @@ const Captions: React.FC<{ words: Props["words"]; accent: string; pill: string }
   words.forEach((w, i) => {
     cur.push(w);
     const gap = i + 1 < words.length ? words[i + 1].start - w.end : 1;
-    if (cur.length >= 5 || /[.!?\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) || gap > 0.6) { chunks.push(cur); cur = []; }
+    if (cur.length >= 5 || /[.!?\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) || gap > 0.6) {
+      // a chunk that stops on a word that leans on the next one ("pretended to be from") hands it over, so a caption does not end mid-phrase
+      const ends = /[.!?,;:\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) || gap > 0.6;
+      const next = !ends && cur.length > 2 && LEANS_FORWARD.has(w.word.toLowerCase().replace(/[^a-z']/g, "")) ? cur.pop() : undefined;
+      chunks.push(cur);
+      cur = next ? [next] : [];
+    }
   });
   if (cur.length) chunks.push(cur);
   const chunk = chunks.find((c) => now >= c[0].start - 0.05 && now <= c[c.length - 1].end + 0.25);

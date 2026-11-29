@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Case video: a caption chunk no longer ends on a word that leans on the next one ("the", "to", "from", "and"); on the Twitter story's narration that cut such endings from 8 of 58 captions to 3 (the rest are the narrator's own pauses).
+
 - Story look: a sentence holding a clock time ("8 PM UTC", "20:17") is cut from a told story's narration, since the narrator would read it out like a report; a narration with nothing else is kept as it was.
 
 - Story look: a saved character named by a first name alone (the fairy tale's child "Jack") is no longer handed to the planner when the new story only says "Jack Dorsey"; a first name with a surname is another person.
