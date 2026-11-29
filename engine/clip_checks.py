@@ -70,7 +70,7 @@ def notes_for_clip(segments, start, end, tightened=False):
             note["set"] = {"end": earlier}
         out.append(note)
     if end - start < SHORT_CLIP_SECONDS:
-        out.append({"code": "short", "text": f"It is only {end - start:.0f} s long: a clip this short rarely holds attention or finishes its idea.",
+        out.append({"code": "short", "text": f"It is only {end - start:.1f} s long: a clip this short rarely holds attention or finishes its idea.",
                     "try": "Move the end later (or the start earlier) in the editor."})
     pauses = cq.speech_gaps(segments, start, end, gap_min=0.7)
     if pauses >= PAUSE_NOTE_SECONDS and not tightened:
@@ -106,4 +106,10 @@ def notes_for_run(highlights, session_dir, tightened=False, reel=False):
 
 def as_line(notes):
     """The notes of one clip as the text of a report cell."""
-    return " ".join(f"{n['text']} {('Try: ' + n['try']) if n.get('try') else ''}".strip() for n in notes)
+    parts, tried = [], set()
+    for n in notes:
+        parts.append(n["text"])
+        if n.get("try") and n["try"] not in tried:           # two notes that call for the same edit say it once
+            tried.add(n["try"])
+            parts.append("Try: " + n["try"])
+    return " ".join(parts)

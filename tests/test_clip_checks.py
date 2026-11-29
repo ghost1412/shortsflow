@@ -75,3 +75,11 @@ def test_a_clip_under_fifteen_seconds_gets_a_note():
     notes = cc.notes_for_clip(segs, 10.0, 24.6)
     assert "short" in codes(notes) and "15" not in notes[-1]["text"] and "editor" in [n for n in notes if n["code"] == "short"][0]["try"]
     assert "short" not in codes(cc.notes_for_clip(GOOD, 10.0, 35.0))
+
+
+def test_two_notes_that_call_for_the_same_edit_say_it_once_and_a_short_clip_shows_its_real_length():
+    notes = [{"code": "short", "text": "It is only 14.6 s long.", "try": "Move the end later."}, {"code": "longer", "text": "The ranking model says it needs more.", "try": "Move the end later."}]
+    line = cc.as_line(notes)
+    assert line.count("Try:") == 1 and "14.6 s" in line
+    segs = [seg(10.0, "Why does nobody talk about this problem?"), seg(13.5, "Because the answer is surprisingly simple and quite old.")]
+    assert "14.6 s" in [n for n in cc.notes_for_clip(segs, 10.0, 24.6) if n["code"] == "short"][0]["text"]
