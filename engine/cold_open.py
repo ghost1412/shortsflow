@@ -14,7 +14,7 @@ import os
 import re
 import subprocess
 
-from engine.highlight_quality import _is_leadin, sentence_spans
+from engine.highlight_quality import POINTS_BACK, _is_leadin, _points_back, sentence_spans
 from engine.topics import clip_counter, cosine
 
 MIN_CLIP = 14.0          # shorter clips are not worth a teaser
@@ -32,15 +32,6 @@ def _default_score(text):
         return float(score_segment(text, mode="shorts"))
     except Exception:
         return 0.0
-
-
-# a line that starts with one of these is about somebody or something named earlier ("They've now called it ...")
-POINTS_BACK = {"it", "they", "he", "she", "them", "it's", "he's", "she's", "they're", "they've", "they'll", "they'd", "it'll"}
-
-
-def _points_back(text):
-    first = str(text).split()[0].lower().replace("\u2019", "'").strip(",.!?\"'") if str(text).split() else ""
-    return first in POINTS_BACK
 
 
 def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_teaser=MIN_TEASER, max_teaser=MAX_TEASER):

@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts: a clip whose first sentence points at something said before it ("It was ...", "They've ...") starts one sentence earlier when that sentence is close, is not a weak opening and the clip stays within its asked length; the pronoun list is shared with the cold open.
+
 - Highlights: two chapters never get the same title; the later one gets its own keywords, else a number.
 
 - Story look: a section of a told story that uses one word more than three times ("the attackers ... the attackers") is rewritten once, keeping every fact; the rewrite is kept only when it repeats less, still passes the source check and is not much shorter.

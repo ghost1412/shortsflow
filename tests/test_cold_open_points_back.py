@@ -23,3 +23,15 @@ def test_the_clips_own_last_sentence_is_never_the_cold_open():
     assert hook is not None and "properly" not in hook["text"] and "hide the data" in hook["text"]
     only_last = cold_open.pick_hook(line(0.0, "Here is how we started.") + line(6.0, "It took a long while.") + line(12.0, "Nobody ever answered that question properly!"), 15.9, score_fn=score)
     assert only_last is None
+
+
+def test_a_clip_that_opens_on_a_pronoun_starts_one_sentence_earlier():
+    from engine import highlight_quality as hq
+    spans = [(0.0, 4.0, "The attackers wanted something only Twitter staff had."), (4.5, 9.0, "It was the admin tools, which can change any account."),
+             (9.5, 14.0, "So they went looking for the people who could open them.")]
+    moved = hq.snap_clip({"start": 4.6, "end": 14.0}, spans)
+    assert moved["start"] == 0.0                                                    # "It was ..." leans on the sentence before it
+    assert hq.snap_clip({"start": 4.6, "end": 14.0}, spans, target=10)["start"] == 4.5   # the clip would pass its asked length: stays
+    nothing = [(0.0, 4.0, "Okay."), (4.5, 9.0, "It was the admin tools, which can change any account.")]
+    assert hq.snap_clip({"start": 4.6, "end": 14.0}, nothing)["start"] >= 4.5          # a weak opening before it is no better: not used
+    assert hq.snap_clip({"start": 4.6, "end": 14.0, "lead_trim": True}, spans)["start"] == 4.6     # a clip already trimmed is left alone

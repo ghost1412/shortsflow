@@ -19,6 +19,15 @@ PAUSE_SPLIT = 0.9          # a silence this long between two words also separate
 LONG_PAUSE = 2.5           # where the transcript IS punctuated, a shorter silence inside a sentence is only the speaker taking a breath
 MAX_JOINED = 20.0          # ... but a "sentence" is not carried over a pause past this many seconds
 
+# a line that starts with one of these is about somebody or something named earlier ("They've now called it ...")
+POINTS_BACK = {"it", "they", "he", "she", "them", "it's", "he's", "she's", "they're", "they've", "they'll", "they'd", "it'll"}
+
+
+def _points_back(text):
+    first = str(text).split()[0].lower().replace("\u2019", "'").strip(",.!?\"'") if str(text).split() else ""
+    return first in POINTS_BACK
+
+
 DEFAULTS = {
     "max_shift": 6.0,      # move an edge by at most this many seconds when a boundary is that close
     "long_shift": 20.0,    # inside a long sentence with no boundary that close: up to this far, if the clip stays a short
@@ -299,6 +308,14 @@ def snap_clip(clip, spans, **opts):
         if cand - origin > o["skip_shift"] or cand >= end - o["min_len"] or end - cand < 0.6 * (end - start):
             break                                         # never give up more than 40% of the clip for a better first line
         new_start, first = cand, first + 1
+    # a first sentence that points at something said before it ("It was the admin tools ...", "They've now called it ..."): start one sentence earlier, when that sentence
+    # is close, is not itself a weak opening and the clip stays within its length
+    if (not clip.get("snapped") and not clip.get("lead_trim") and first is not None and first > 0 and _points_back(spans[first][2])
+            and not weak_opening(spans[first - 1][2]) and not _points_back(spans[first - 1][2])):
+        cand = starts[first - 1]
+        limit = min(o["max_len"], 1.25 * o["target"]) if o["target"] else o["max_len"]
+        if new_start - cand <= o["max_shift"] and end - cand <= limit:
+            new_start = cand
 
     # --- end: after the sentence the clip stops in (finish the thought), else back to the last complete sentence
     new_end = end
