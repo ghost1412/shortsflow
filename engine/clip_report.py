@@ -37,6 +37,15 @@ def _rel(path, base):
         return path.replace("\\", "/")
 
 
+def _reason(h):
+    """Why a moment was picked, in one line: a fixed window says so, and a 'reason' that is really a complaint from the ranking model is not shown as a reason."""
+    if h.get("fallback"):
+        return "a fixed window, not a picked moment (the analysis failed)"
+    from engine.clip_checks import is_criticism
+    text = " ".join(str(h.get("reason") or h.get("llm_reason") or "").split())[:240]
+    return "Picked by its score; see the note on what to check." if is_criticism(text) else text
+
+
 def build_rows(highlights, files, meta, session_dir, notes=None):
     """One dict per clip, in COLUMNS order, from the pipeline's own lists (highlights, rendered files, metadata). `notes` is one list per clip
     from engine.clip_checks (what the tool itself noticed and what to try); the column is empty for a clip with none."""
@@ -59,7 +68,7 @@ def build_rows(highlights, files, meta, session_dir, notes=None):
             "start": clock(start), "end": clock(end), "duration_s": duration,
             "score": "" if score is None else score, "label": _label(score),
             "hook": (h.get("hook_text") or "").strip(),
-            "reason": "a fixed window, not a picked moment (the analysis failed)" if h.get("fallback") else " ".join(str(h.get("reason") or h.get("llm_reason") or "").split())[:240],
+            "reason": _reason(h),
             "file": _rel(clip_path, session_dir), "thumbnail": _rel(thumb, session_dir),
             "notes": as_line(notes[i]) if notes and i < len(notes) and notes[i] else "",
         })

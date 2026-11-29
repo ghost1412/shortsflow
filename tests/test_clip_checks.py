@@ -58,3 +58,13 @@ def test_the_report_has_the_column_only_when_something_was_noticed():
     md = clip_report.to_markdown(rows)
     assert "Worth a look" in md and "End it at 31.0 s." in md and rows[1]["notes"] == ""
     assert "Worth a look" not in clip_report.to_markdown(clip_report.build_rows([{"start": 5, "end": 40}], [], [], "s"))
+
+
+def test_a_complaint_from_the_ranking_model_is_a_note_and_not_the_reason_a_clip_was_picked(tmp_path):
+    assert cc.is_criticism("Needs an extension to fully capture the idea.") and cc.is_criticism("This clip is too short.") and cc.is_criticism("It cuts off mid-thought")
+    assert not cc.is_criticism("Poses the million-dollar question about research assessment.") and not cc.is_criticism("Strong global perspective")
+    highlights = [{"start": 10.0, "end": 35.0, "reason": "Needs an extension to fully capture the idea."}]
+    notes = cc.notes_for_run(highlights, str(tmp_path))            # no transcript in the folder: only the note from the ranking model
+    assert [n["code"] for n in notes[0]] == ["longer"] and "editor" in notes[0][0]["try"]
+    row = clip_report.build_rows(highlights, [], [], str(tmp_path), notes=notes)[0]
+    assert "Needs an extension" not in row["reason"] and "longer" not in row["reason"] and "Worth" not in row["reason"] and row["notes"]

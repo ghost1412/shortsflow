@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Clip report: when the ranking model's 'reason' is really a complaint ("Needs an extension to fully capture the idea"), the report no longer shows it as why the clip was picked; it becomes a "Worth a look" note with the way to fix it (move the end later or the start earlier).
+
 - Clip tags: tags that only name the format of a clip (podcast clip, interview extract, talk excerpt) and duplicates are dropped; a small model padded its tag list with them.
 
 - Highlights chapter titles on a small model: a title the grounding check refuses is asked for again for that chapter alone (not for all chapters at once, which a small model could not answer, leaving keyword junk like 'Discadema, Being, Maladies'), and more filler words are kept out of the keyword fallback.

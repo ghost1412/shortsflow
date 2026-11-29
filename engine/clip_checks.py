@@ -11,6 +11,7 @@ A clip with nothing to say gets no note. A note is advice, never a change: the c
 """
 import json
 import os
+import re
 
 PAUSE_NOTE_SECONDS = 3.0       # silence inside the clip (pauses of 0.7 s or more) that is worth a note
 LATER_START_MAX = 6.0          # a suggested start must be within this many seconds of the current one
@@ -73,13 +74,26 @@ def notes_for_clip(segments, start, end, tightened=False):
     return out
 
 
+CRITICISM = re.compile(r"\b(?:needs? (?:an? )?(?:extension|extending|more (?:context|length|time))|too short|incomplete|cut(?:s)? off|should (?:be )?(?:extend|longer)|"
+                       r"would be better longer|lacks? (?:context|a clear (?:start|end|ending|beginning)))\b", re.I)
+
+
+def is_criticism(reason):
+    """Is the ranking model's 'reason' really a complaint about the clip ("Needs an extension to fully capture the idea")? It is not why the clip was picked."""
+    return bool(CRITICISM.search(str(reason or "")))
+
+
 def notes_for_run(highlights, session_dir, tightened=False, reel=False):
     """One list of notes per highlight (all empty for a highlights video, which is one file made of many moments, or without a transcript)."""
     segments = [] if reel else _segments(session_dir)
     out = []
     for h in highlights:
         try:
-            out.append(notes_for_clip(segments, h["start"], h["end"], tightened) if segments else [])
+            found = notes_for_clip(segments, h["start"], h["end"], tightened) if segments else []
+            if is_criticism(h.get("reason") or h.get("llm_reason")):
+                found.append({"code": "longer", "text": "The model that ranked it says it needs more: it may stop before the idea is complete.",
+                              "try": "Move the end later (or the start earlier) in the editor."})
+            out.append(found)
         except Exception as e:              # a note is a bonus: never fail a run for one
             print(f"[Warning] Could not check a clip: {' '.join(str(e).split())[:100]}")
             out.append([])
