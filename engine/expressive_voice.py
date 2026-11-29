@@ -21,6 +21,8 @@ import urllib.request
 DEFAULT_URL = "http://127.0.0.1:8080"
 MOODS = {"calm": 0.35, "serious": 0.45, "warm": 0.55, "tense": 0.65, "excited": 0.8}
 DEFAULT_MOOD = "warm"
+PACE = 0.25         # the server's cfg_weight: lower speaks slower and more evenly (its own default, 0.5, sounded fast and flat)
+VARIETY = 0.9       # the server's temperature: higher varies the delivery more
 
 
 def server_url():
@@ -255,12 +257,11 @@ def speak(text, out_audio, out_subs, sample=None, mood=None, first=False, url=No
     Raises RuntimeError when the server fails. `post(url, body) -> wav bytes` and `listen(audio, text) -> heard words` replace the network
     and Whisper (tests)."""
     body = {"input": text, "exaggeration": mood_strength(mood, first)}
-    for key, env in (("cfg_weight", "SHORTSFLOW_VOICE_PACE"), ("temperature", "SHORTSFLOW_VOICE_VARIETY")):      # tuning: a lower pace value speaks slower and more evenly, a higher variety value varies more
-        try:
-            if os.getenv(env):
-                body[key] = float(os.environ[env])
+    for key, env, default in (("cfg_weight", "SHORTSFLOW_VOICE_PACE", PACE), ("temperature", "SHORTSFLOW_VOICE_VARIETY", VARIETY)):
+        try:                                           # a lower pace value speaks slower and more evenly, a higher variety value varies more
+            body[key] = float(os.environ[env]) if os.getenv(env) else default
         except ValueError:
-            pass
+            body[key] = default
     if language_of(text) != "en":
         body["language"] = language_of(text)              # the server then uses its multilingual voice model
     if sample and os.path.isfile(sample):
