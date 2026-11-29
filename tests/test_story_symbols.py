@@ -13,7 +13,8 @@ def test_the_symbols_that_were_picked_at_random_by_a_small_model_are_taken_off()
                                                      {"beats": [beat(1, "Jack"), beat(2, name="Oven", emblem="wings")]}]}
     report = {}
     sr.drop_unrelated_symbols(plan, report)
-    assert [b["character"] for s in plan["sections"] for b in s["beats"]] == ["Jack"] * 8
+    chars = [b["character"] for s in plan["sections"] for b in s["beats"]]
+    assert chars == ["Jack", "Jack", "Jack", None, "Jack", "Jack", "Jack", "Jack"] and plan["sections"][1]["beats"][1]["emblem"] == "tree"      # "Beanstalk": the tree fits, so the card stays with it
     assert [r["name"] for r in report["symbols"]] == ["Magic Beans", "Beanstalk", "House", "Oven"]
 
 
@@ -51,3 +52,12 @@ def test_a_card_with_nobody_to_give_the_screen_to_keeps_its_title_without_the_sy
     sr.drop_unrelated_symbols(plan, report)
     assert plan["sections"][0]["beats"][0]["emblem"] == "" and plan["sections"][0]["beats"][0]["name"] == "Oven"
     assert report["symbols"][0]["was"] == "wings"                                       # the report still names the symbol that was taken off
+
+
+def test_a_card_whose_symbol_does_not_fit_gets_the_symbol_that_does():
+    assert sr.better_symbol("Double Bitcoin") == "coin" and sr.better_symbol("Beanstalk") == "tree" and sr.better_symbol("Glass Slipper") == "slipper"
+    assert sr.better_symbol("Quiet Night") is None
+    plan = {"characters": {"Jack": {}}, "sections": [{"beats": [beat(1, "Jack"), beat(2, name="Double Bitcoin", emblem="box")]}]}
+    report = {}
+    sr.drop_unrelated_symbols(plan, report)
+    assert plan["sections"][0]["beats"][1]["emblem"] == "coin" and plan["sections"][0]["beats"][1]["character"] is None and report["symbols"][0]["now"] == "coin"

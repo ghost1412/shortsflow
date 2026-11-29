@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a new built-in title-card object, a stack of gold coins (money, bitcoin, payment, loot), and a card whose symbol does not fit its title now gets the built-in symbol whose meaning words contain a whole word of the title ("Double Bitcoin" gets the coins, "Beanstalk" the tree) before it is dropped.
+
 - Story look: a dropped card at the start of a section no longer brings back the face the section before ended on (the same person appeared twice in a row); the card keeps its title alone instead.
 
 - Story look: the plan prompt asks for people the narration names only by their part (the attacker, the employee) as people, shown on the beats where they act, so a story is not all cards.

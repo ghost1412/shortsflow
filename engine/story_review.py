@@ -515,6 +515,7 @@ EMBLEM_MEANS = {
     "box": "box chest treasure gift casket secret trap mystery jar vault",
     "skull": "skull death dead die kill killed doom danger curse poison grave bones fatal murder",
     "mountain": "mountain hill peak cliff summit volcano climb journey obstacle quest height",
+    "coin": "coin coins money bitcoin cash gold payment payments dollar dollars pay paid price prices fortune wealth rich riches crypto currency loot ransom",
     "castle": "castle palace ball festival feast court throne kingdom king queen prince princess tower fortress home mansion",
     "slipper": "slipper shoe shoes slippers glass foot footprint fit fitted fits",
     "key": "key keys lock locked unlock door secret open opened",
@@ -532,6 +533,12 @@ def _fits_symbol(emblem, title):
     return any(w in known or w[:5] in {k[:5] for k in known} for w in re.findall(r"[a-z]+", str(title).lower()) if len(w) >= 3)
 
 
+def better_symbol(title):
+    """The built-in symbol whose meaning words fit a card's title ("Double Bitcoin" -> coin), or None. The first of the table with a whole word of the title."""
+    words = {w for w in re.findall(r"[a-z]+", str(title).lower()) if len(w) >= 3}
+    return next((name for name, means in EMBLEM_MEANS.items() if words & set(means.split())), None)          # whole words only: "beans" is not "beanstalk"
+
+
 def drop_unrelated_symbols(plan, report):
     """A card whose built-in symbol has nothing to do with its title (wings for a beanstalk, a crown for a house, a spear for a harp) says something false: the
     planner picks the nearest of a fixed list, and a small model picks at random. The card gives the screen back to the character before it."""
@@ -540,6 +547,11 @@ def drop_unrelated_symbols(plan, report):
         for b in list(row["beats"]):
             title = str(b.get("name") or "")
             if b.get("character") or not b.get("emblem") or b.get("big") or not title or _fits_symbol(b["emblem"], title):
+                continue
+            better = better_symbol(title)
+            if better:                                               # another built-in symbol does fit this title: use it, the card stays
+                gone.append({"name": title, "was": str(b["emblem"]), "now": better, "section": si + 1, "sentence": b.get("sentence")})
+                b["emblem"] = better
                 continue
             was = str(b["emblem"])                                   # read before the card is changed: with nobody to give the screen to, its symbol is emptied in place
             _remove(plan, {"where": "card", "section": si, "beat": b, "emblem": b["emblem"]})

@@ -574,7 +574,7 @@ def backdrop_svg(sky="sunset", ground="battlefield", w=1080, h=1920, seed=3):
 
 # ---------------------------------------------------------------- emblems (600 x 600): the object of a title card
 
-EMBLEMS = ("wheel", "spear", "arrow", "bow", "sun", "crown", "sword", "fire", "lightning", "box", "skull", "mountain", "wings", "castle", "slipper", "key", "tree")
+EMBLEMS = ("wheel", "spear", "arrow", "bow", "sun", "crown", "sword", "fire", "lightning", "box", "skull", "mountain", "wings", "castle", "slipper", "key", "tree", "coin")
 
 
 def emblem_svg(kind, colour="#f0c15a"):
@@ -636,6 +636,12 @@ def emblem_svg(kind, colour="#f0c15a"):
             return "".join(f'<path d="M{300 + d * 18} {250 + i * 34} Q{300 + d * (150 + i * 6)} {120 + i * 58} {300 + d * (272 - i * 24)} {150 + i * 76} Q{300 + d * (160 - i * 8)} {250 + i * 56} {300 + d * 18} {300 + i * 30} Z" '
                            f'fill="{light if i % 2 else gold}" stroke="{dark}" stroke-width="7"/>' for i in range(5))
         body = wing(-1) + wing(1) + f'<ellipse cx="300" cy="320" rx="22" ry="96" fill="{dark}"/>'
+    elif kind == "coin":                   # a stack of gold coins, the top one face on
+        body = (f'<ellipse cx="300" cy="470" rx="190" ry="62" fill="{dark}"/><rect x="110" y="410" width="380" height="60" fill="{gold}"/><ellipse cx="300" cy="410" rx="190" ry="62" fill="{light}"/>'
+                f'<ellipse cx="300" cy="396" rx="190" ry="62" fill="{dark}"/><rect x="110" y="336" width="380" height="60" fill="{gold}"/><ellipse cx="300" cy="336" rx="190" ry="62" fill="{light}"/>'
+                f'<circle cx="300" cy="190" r="150" fill="{dark}"/><circle cx="300" cy="190" r="132" fill="{gold}"/><circle cx="300" cy="190" r="104" fill="none" stroke="{dark}" stroke-width="9"/>'
+                f'<path d="M300 112 L300 268 M262 150 Q300 120 338 150 Q300 188 262 188 Q300 188 338 230 Q300 262 262 232" stroke="{dark}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<circle cx="240" cy="130" r="14" fill="{light}" opacity="0.8"/>')
     elif kind == "castle":
         body = (f'<rect x="130" y="250" width="340" height="290" fill="{gold}"/><rect x="130" y="250" width="170" height="290" fill="{light}" opacity="0.35"/>'
                 f'<rect x="70" y="170" width="110" height="370" fill="{gold}"/><rect x="420" y="170" width="110" height="370" fill="{gold}"/>'
