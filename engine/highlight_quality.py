@@ -185,6 +185,8 @@ def weak_opening(text):
     """True when a sentence is a poor first line for a clip: a mic check at its start, a connective or filler sound first
     ("And ...", "Uh, ..."), or a soft filler followed by a comma ("So, ...", "Well, ..."). "So I quit my job" is not weak."""
     text = str(text or "").strip()
+    if text.startswith(("...", "…")) or len(re.findall(r"\.\.\.|…", text)) >= 2:
+        return True                       # a line of trailing-off fragments ("... Wikimedia platforms... ...what's next...") is transcript noise, not a first line
     m = re.match(r"([^\W\d_][\w']*)(\s*[,.…]|\s)", text)
     if not m:
         return False

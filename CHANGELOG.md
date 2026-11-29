@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts: a line of trailing-off fragments ("... Wikimedia platforms... ...what's next...") counts as a weak opening, so a clip is moved off it; the picker benchmark is unchanged.
+
 - Shorts: a clip no longer opens on greetings and thanks ("Great. Thanks. All right."): up to three such little sentences are skipped at the start, as long as the clip keeps at least 60% of its length. The picker benchmark is unchanged (0.208 / 0.40); on the test podcast one clip that opened on that chat now starts on "Jessica saying hi from Chicago."
 
 - Speaker switching: after a question and a pause of at least 0.35 s, the person who asked is not shown as the speaker while the answer goes on (a close-up of the listener becomes the wide shot). On the saved test interview clip the wrong-person time falls from 2.5 s to 0 s, the right-person time stays 11.0 s and the wide shot grows from 7.2 s to 9.7 s. One clip so far; a rhetorical question answered by the same person shows the wide shot for that stretch.

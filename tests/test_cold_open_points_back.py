@@ -57,3 +57,9 @@ def test_a_clip_does_not_open_on_greetings_and_thanks():
     out = hq.snap_clip({"start": 0.0, "end": 22.0}, spans)
     assert out["start"] == 3.5                                                   # three chat sentences skipped
     assert hq.snap_clip({"start": 7.5, "end": 22.0}, spans)["start"] == 7.5      # a real sentence is not skipped
+
+
+def test_a_line_of_trailing_off_fragments_is_a_weak_opening():
+    from engine import highlight_quality as hq
+    assert hq.weak_opening("... Wikimedia platforms... ...what's next...") and hq.weak_opening("...and then it started.")
+    assert not hq.weak_opening("I think... maybe not.") and not hq.weak_opening("Normal sentence here.")
