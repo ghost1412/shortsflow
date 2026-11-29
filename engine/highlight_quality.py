@@ -14,7 +14,8 @@ SENTENCE_END = re.compile(r"[.!?…。！？।]+[\"')\]」』]*$")
 # a trailing dot that does NOT end a sentence
 NOT_END = {"mr.", "mrs.", "ms.", "dr.", "prof.", "sr.", "jr.", "st.", "vs.", "etc.", "e.g.", "i.e.", "u.s."}
 FILLER_WORDS = {"so", "um", "uh", "er", "erm", "hmm", "well", "okay", "ok", "like", "and", "but", "yeah", "right", "alright",
-                "now", "then", "anyway", "you", "know", "basically", "actually", "i", "mean"}
+                "now", "then", "anyway", "you", "know", "basically", "actually", "i", "mean",
+                "great", "thanks", "thank", "all", "sure", "cool", "hi", "hello", "welcome", "everyone"}      # greetings and thanks: "Great. Thanks. All right." is chat, not a first line
 PAUSE_SPLIT = 0.9          # a silence this long between two words also separates sentences (Whisper often omits punctuation)
 LONG_PAUSE = 2.5           # where the transcript IS punctuated, a shorter silence inside a sentence is only the speaker taking a breath
 MAX_JOINED = 20.0          # ... but a "sentence" is not carried over a pause past this many seconds
@@ -295,11 +296,13 @@ def snap_clip(clip, spans, **opts):
     # skip a filler sentence at the very start ("So, um, okay.")
     first = next((i for i, (s, _, _) in enumerate(spans) if abs(s - new_start) < 0.05), None)
     origin = new_start
-    if first is not None and first + 1 < len(spans) and _is_leadin(spans[first][2], o["leadin_max_words"]):
+    for _ in range(3):                                      # "Great. Thanks. All right. Jessica saying hi ...": each little chat sentence goes
+        if first is None or first + 1 >= len(spans) or not _is_leadin(spans[first][2], o["leadin_max_words"]):
+            break
         cand = starts[first + 1]
-        if cand - new_start <= o["skip_shift"] and cand < end - o["min_len"]:
-            new_start = cand
-            first += 1
+        if cand - origin > o["skip_shift"] or cand >= end - o["min_len"] or end - cand < 0.6 * (end - start):
+            break
+        new_start, first = cand, first + 1
     # a sentence that cannot open a clip (mic check, or it leans on the one before: "And, and it just goes ...", "Uh, 79% ...")
     for _ in range(0 if clip.get("snapped") else 3):      # a clip already snapped is not skipped again (the skips would add up)
         if first is None or first + 1 >= len(spans) or not weak_opening(spans[first][2]):

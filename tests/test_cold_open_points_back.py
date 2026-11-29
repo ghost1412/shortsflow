@@ -48,3 +48,12 @@ def test_a_sentence_that_opens_on_a_connective_is_not_the_teaser():
         + words("And then after that, we do what every mission does.", 8.0) + words("Nobody expected this to change everything.", 14.0) + words("Thanks for listening.", 20.0)
     hook = co.pick_hook(ws, 30.0, score_fn=lambda t: 5.0 if t.startswith("And then") else 1.0)
     assert hook and not hook["text"].startswith("And then")
+
+
+def test_a_clip_does_not_open_on_greetings_and_thanks():
+    from engine import highlight_quality as hq
+    spans = [(0.0, 2.0, "Great."), (2.2, 2.6, "Thanks."), (3.0, 3.4, "All right."), (3.5, 7.0, "Jessica saying hi from Chicago."),
+             (7.5, 20.0, "Can you recall a time you saw something from up there that nobody could capture on camera?")]
+    out = hq.snap_clip({"start": 0.0, "end": 22.0}, spans)
+    assert out["start"] == 3.5                                                   # three chat sentences skipped
+    assert hq.snap_clip({"start": 7.5, "end": 22.0}, spans)["start"] == 7.5      # a real sentence is not skipped
