@@ -148,3 +148,10 @@ def test_a_misfit_card_with_no_drawing_gives_the_screen_back_to_the_speaker():
     report = {}
     sr.drop_unrelated_symbols(plan, report)
     assert report["symbols"][0]["name"] == "Double Bitcoin" and all(b.get("emblem") != "box" for b in plan["sections"][0]["beats"])
+
+
+def test_a_saved_first_name_is_not_taken_for_a_person_with_that_first_name_and_a_surname():
+    from engine import case_story as cs
+    assert cs.clearly_named("Jack", "Jack climbed the beanstalk. Jack ran home.")
+    assert not cs.clearly_named("Jack", "That night, Jack Dorsey said it was bad.")
+    assert cs.clearly_named("Jack", "Jack Dorsey spoke. Then Jack went home.")

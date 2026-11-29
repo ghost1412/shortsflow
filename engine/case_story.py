@@ -78,7 +78,10 @@ def clearly_named(name, text):
         return False
     if len(name.split()) == 1 and re.search(rf"(?<!\w){re.escape(name.lower())}(?!\w)", text):
         return False
-    return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) is not None
+    found = list(re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text))
+    if len(name.split()) == 1 and found and all(re.match(r"\s+[A-Z][a-z]{2,}", text[m.end():]) for m in found):
+        return False                                       # only ever "Jack Dorsey": a first name with a surname is another person than the saved "Jack"
+    return bool(found)
 
 
 # words in a person's NAME that settle how they are drawn ("Old Woman" is not a bearded man, whatever the plan says)
