@@ -3,7 +3,7 @@
 For agents and people working on this repo. Read [AGENTS.md](AGENTS.md) first for architecture and commands.
 What changed in each release is in [CHANGELOG.md](CHANGELOG.md); measured clip quality is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
-_Last updated: 2026-11-17_
+_Last updated: 2026-11-30_
 
 - **Never** push generated media, `.env`, `token*.json` or `client_secrets*.json`.
 - `main` feeds a scheduled channel (`.github/workflows/daily_generate.yml`): anything that changes the scheduled output must be
@@ -16,7 +16,7 @@ _Last updated: 2026-11-17_
 | `engine/modes/clip_extract.py` | The whole clip path in one `run()` |
 | `engine/analysis.py` | Transcription and moment picking; a change here moves the benchmark numbers |
 | `engine/modes/generate.py` (~1.3k lines) | The idea-to-video path the scheduled channel runs |
-| `engine/script_gen.py` (~2.7k lines) | All LLM prompts and the provider fallback chain (Gemini → Ollama → HuggingFace) |
+| `engine/script_gen.py` (~2.7k lines) | All LLM prompts and the provider fallback chain (Gemini → DeepSeek → OpenAI → Ollama → Groq → HuggingFace; a key you did not set is skipped) |
 | `engine/trip_recap.py` (~2.6k lines) | The recap modes |
 | `webui.py` (~2k lines) | The browser app; several tests depend on the order of its form values |
 | `remotion-video/src/ShortFlow.tsx` (~2.3k lines) | Single composition used by every Remotion mode |
@@ -58,5 +58,4 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list. Highlights since the first p
 ## Known issues
 
 - **Picking is the weakest number**: see "Weak spots, honestly" in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The gold sets are model-labelled.
-- The bundled caption fonts are not loaded by the Remotion bundle; captions fall back to system fonts.
 - Remotion props are not schema-validated at render time; `null` is passed for optional fields and works today.

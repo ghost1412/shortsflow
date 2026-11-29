@@ -64,7 +64,17 @@ python scripts/picker_bench.py --suffix _human  # against docs/gold/<name>_human
 
 Transcript-only baseline, no AI key (2026-11-17, model-labelled gold): mean recall 0.12, precision 0.25, recall@8 0.20.
 
+Same benchmark on 2026-11-30 (after the opening rules and the greeting/fragment skips): mean recall 0.21, precision 0.40, recall@8 0.26 (keynote 0.18 / 0.40, NASA interview 0.33 / 0.60, podcast 0.18 / 0.40, slides talk 0.14 / 0.20). The gold sets are still model-labelled, so read this as a regression check, not as a score against people.
+
 With the opt-in local rerank (`SHORTSFLOW_LOCAL_RERANK=1`, `qwen2.5:7b` on Ollama, 15 candidates, one request, a single run per video): recall 0.12, precision 0.30, recall@8 0.25. The 15 candidates hold 44% of the gold moments (recall@15), so most of what the picker misses it never proposes; a 7B model rates nearly every clip 7 to 9 and does not separate them well. Run to run the ranking varies (the model is not seeded), so treat these as soft.
+
+## Speaker switching (offline bench)
+
+`python scripts/speaker_bench.py replay tests/data/speaker_*.json` replays the shot rules on saved numbers of a clip (faces, mouth motion, loudness, pitch and word timings: no footage) and scores how much of the talking time the camera shows the person who talks. Two clips of one public interview (Leonelli, CC BY) are saved. Today: clip 1 right person 10.6 s, wrong person 0 s, wide shot 10.1 s; clip 2 right person 13.6 s, wrong person 0.9 s, wide shot 1.9 s. Without the turn rule (the person who asked is not shown while the answer goes on) clip 1 had 2.5 s on the wrong person. Two clips from one video are a regression check only: do not read them as a general accuracy.
+
+## Highlights reel (offline bench)
+
+`python scripts/reel_bench.py` builds the reel's moments from a transcript alone and counts weak openings, trailing-off ends, short moments and jumps. On the four public transcripts every reel has 5 moments of about 225-231 s with no weak opening, except the slides talk (2 of 5 moments open inside a stretch where the transcript is only fragments). It also reports whether `--cold_open` would find a clean teaser line: yes on all four.
 
 ## Reproduce
 
