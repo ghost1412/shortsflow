@@ -53,3 +53,17 @@ def test_a_sentence_with_a_clock_time_is_cut_from_a_told_story():
     assert cs.story_clean(text) == "A group of attackers wanted the tools. Then the money poured in."
     assert cs.story_clean("They posted at 8:15 PM.") == "They posted at 8:15 PM."          # nothing else to say: kept as it was
     assert cs.story_clean("The club had 20 members. It met in 2020.") == "The club had 20 members. It met in 2020."
+
+
+def test_repeated_words_counts_a_noun_that_comes_back_too_often():
+    from engine import case_study as cs
+    text = "The hackers called an employee. The hackers asked for a password. Then the hacker logged in, and the hackers posted."
+    assert cs.repeated_words(text) == [("hacker", 4)]
+    assert cs.repeated_words("The attacker called. They asked. The attacker waited.") == []        # twice is allowed
+    assert cs.repeated_words("") == []
+
+
+def test_the_decisions_report_lists_words_that_come_back_too_often():
+    from engine import case_report
+    script = {"title": "T", "hook": "h", "sections": [{"id": "a", "title": "One", "scene": "story", "narration": "The hackers came. The hackers stayed. The hackers left.", "on_screen": []}]}
+    assert "Words that come back too often" in case_report.build(script) and '"hacker" x3' in case_report.build(script)

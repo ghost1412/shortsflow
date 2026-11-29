@@ -59,6 +59,11 @@ def build(script, opts=None, art=None, results=None, avatar=None, warnings=None)
     if story_review_:
         from engine import story_review
         lines += ["## ShortsFlow's own review of the story", *story_review.summary(story_review_), ""]
+    from engine import case_study
+    repeats = [(sec.get("title", ""), case_study.repeated_words(sec.get("narration", ""))) for sec in script["sections"]]
+    repeats = [(title, found) for title, found in repeats if found]
+    if repeats:
+        lines += ["## Words that come back too often", *[f"- {title}: " + ", ".join(f"\"{w}\" x{n}" for w, n in found[:4]) for title, found in repeats], ""]
     if warnings:
         lines += ["## Narration timing warnings", *[f"- {w}" for w in warnings], ""]
     if results:

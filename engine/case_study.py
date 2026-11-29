@@ -300,6 +300,8 @@ STORY_VOICE = (
     "- If the sources report a real event or incident (a hack, a trial, a disaster) rather than a tale: tell it as it happened to people. Follow one person or one small group "
     "(the employee who answered the phone, the attackers, the investigators) and call them by their part, not 'hackers' in general. Events in order, each one something that "
     "was done or said. Do not read out dates, clock times, or counts of accounts or money; say 'that afternoon', 'within hours', 'thousands of'.\n"
+    "- Do not say the same word for a person or thing again and again ('the hackers ... the hackers ... the hackers'). Name them once in a section, then say he, she, they, "
+    "the caller, the group, or what they did next. No noun more than twice in one section.\n"
     "- No introductions or biographies ('X was famous for ...'). A person is shown by what they do, say or want.\n"
     "- Short spoken sentences in everyday words, in the natural spoken form of the language (for Hindi, the Hindi people speak at home, not textbook Hindi).\n"
     "- Make the listener wonder what comes next: now and then end on 'but then ...'. The narrator TELLS: never ask a question and then answer it yourself "
@@ -840,6 +842,22 @@ def story_clean(narration, final=True):
         end = next((m.end() for m in re.finditer(r"[.!?]", text[start:])), None)
         text = text[:start + end] + '"' + text[start + end:] if end else text + '"'
     return text
+
+
+COMMON_WORDS = frozenset("""the and that this with from they their them then there were was have has had been will would could should about into over after before when what which while where because
+than also just only very more most some many much each every other another those these here his her him she its our your you not but for are can did does done say said says like even still now out off back down""".split())
+
+
+def repeated_words(narration, limit=2):
+    """[(word, times)] for a content word (not a small word) that one narration uses more than `limit` times ("the hackers ... the hackers ..."): how often the same noun
+    comes back, most often first. Plural and singular count as one word."""
+    counts = {}
+    for w in re.findall(r"[a-z']+", str(narration or "").lower()):
+        w = w.strip("'")
+        if len(w) < 4 or w in COMMON_WORDS:
+            continue
+        counts[w[:-1] if w.endswith("s") and len(w) > 4 else w] = counts.get(w[:-1] if w.endswith("s") and len(w) > 4 else w, 0) + 1
+    return sorted(((w, n) for w, n in counts.items() if n > limit), key=lambda x: (-x[1], x[0]))
 
 
 def self_answers(narration):

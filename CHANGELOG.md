@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: the script prompt asks not to say the same word for a person or thing again and again ("the hackers ... the hackers"), and the decisions report lists the words a section uses more than twice.
+
 - Story look: a saved object drawing is also found when a card's name (two words or more) is held by a saved drawing's longer name ("Fake VPN" finds "fake company VPN"), so a drawing made for a thing is not missed over its spelling.
 
 - Case video: a caption chunk no longer ends on a word that leans on the next one ("the", "to", "from", "and"); on the Twitter story's narration that cut such endings from 8 of 58 captions to 3 (the rest are the narrator's own pauses).
