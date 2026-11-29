@@ -45,3 +45,11 @@ def test_a_sentence_that_says_she_will_be_blessed_is_cut_before_the_last_section
     text = "A girl lives in the kitchen of her stepmother. But then, she is suddenly blessed with remarkable fortune."
     assert cs.story_clean(text, final=False) == "A girl lives in the kitchen of her stepmother."
     assert cs.story_clean(text, final=True) == text
+
+
+def test_a_sentence_with_a_clock_time_is_cut_from_a_told_story():
+    from engine import case_study as cs
+    text = "A group of attackers wanted the tools. Between 8 and 10 PM UTC they posted. The first tweet went out at 20:17. Then the money poured in."
+    assert cs.story_clean(text) == "A group of attackers wanted the tools. Then the money poured in."
+    assert cs.story_clean("They posted at 8:15 PM.") == "They posted at 8:15 PM."          # nothing else to say: kept as it was
+    assert cs.story_clean("The club had 20 members. It met in 2020.") == "The club had 20 members. It met in 2020."

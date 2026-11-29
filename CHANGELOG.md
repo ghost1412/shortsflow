@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a sentence holding a clock time ("8 PM UTC", "20:17") is cut from a told story's narration, since the narrator would read it out like a report; a narration with nothing else is kept as it was.
+
 - Story look: a saved character named by a first name alone (the fairy tale's child "Jack") is no longer handed to the planner when the new story only says "Jack Dorsey"; a first name with a surname is another person.
 
 - Story look: a hood now has a lit rim round the face and a slumped tip, so a hooded man no longer reads as a woman with long hair; a card whose symbol does not fit its title and for which no drawing could be made gives the screen back to the speaker instead of showing a wrong symbol.

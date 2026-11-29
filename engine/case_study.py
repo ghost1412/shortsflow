@@ -811,6 +811,9 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
 ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?|(?:other|some|many|different) (?:versions|variants|tellings)|variants? of|the protagonist)\b", re.I)
 
 
+CLOCK_TIME = re.compile(r"\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)(?!\w)|\b\d{1,2}:\d{2}\b|\b(?:UTC|GMT)\b", re.I)       # "8 PM", "20:17", "UTC": a clock time is read out like a report, not told
+
+
 LITTLE_DOES = re.compile(r",?\s*(?:\b(?:however|but|and|yet|still|though)\b,?)?\s*little does \w+ know\b[^.!?]*", re.I)
 FORESHADOW = re.compile(r"\b(?:will|would) (?:eventually|later|soon|one day|someday)\b|\bin the end\b|\bultimately\b|\beventually\b|\bhappily ever after\b|\bas we will see\b|\bsuddenly (?:blessed|rewarded|fortunate)\b|\bremarkable fortune\b", re.I)
 
@@ -830,7 +833,7 @@ def story_clean(narration, final=True):
         if text and not re.search(r"[.!?]$", text):
             text += "."
     parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
-    kept = [s for s in parts if not ABOUT_THE_TALE.search(s) and (final or not FORESHADOW.search(s))]
+    kept = [s for s in parts if not ABOUT_THE_TALE.search(s) and not CLOCK_TIME.search(s) and (final or not FORESHADOW.search(s))]
     text = " ".join(kept) if kept else original
     if text.count('"') % 2 == 1:
         start = text.rfind('"')
