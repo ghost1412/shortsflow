@@ -670,6 +670,11 @@ def picture_names_for(title, narration, topic, ask):
 MIN_NARRATION = {"short": 20, "standard": 35, "long": 50}       # spoken words a section needs at each length (the scorecard calls fewer thin)
 
 
+def norm_words(text):
+    """A section's words without case or punctuation: two narrations with the same value are the same text."""
+    return " ".join(re.findall(r"[a-z0-9']+", str(text).lower()))
+
+
 def refill_narration(title, kept, topic, source_text, ask, length="standard"):
     """A longer narration for a thin section (written short, or cut by the source check): the model is asked for more sentences, and each new one goes
     through the same check. Returns the new checked text when it is longer than `kept`, else `kept` unchanged."""
@@ -703,10 +708,13 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
         narration = str(row.get("narration") or "").strip()
         if any(s.get("scene") == "story" for s in template):
             narration = story_clean(narration, final=sec is template[-1])
+        repeated = bool(narration) and any(s.get("scene") == "story" for s in template) and norm_words(narration) in {norm_words(s["narration"]) for s in sections}
+        if repeated:
+            narration = ""                    # the model gave this section the words of an earlier one (the last section copying the first): ask for its own
         if sources:
             narration, cut = clean_narration(narration, source_text)
             dropped += [{"section": sec["id"], "sentence": s, "unsupported": bad} for s, bad in cut]
-            if (narration or cut) and len(narration.split()) < MIN_NARRATION.get(length, 35):      # too little, cut by the check or written short: one more try, each new sentence checked again
+            if (narration or cut or repeated) and len(narration.split()) < MIN_NARRATION.get(length, 35):      # too little, cut by the check or written short: one more try, each new sentence checked again
                 narration = refill_narration(sec["title"], narration, topic, source_text, ask, length)
         labels = [str(x).strip()[:80] for x in (row.get("on_screen") or []) if str(x).strip()][:6] if isinstance(row.get("on_screen"), list) else []
         if sources:

@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a section whose narration repeats an earlier section word for word (the last section copying the first) is asked for again with its own sentences.
+
 - Case scorecard: a topic that wrote no script now says why from the run's own last error or warning line (for example a 503 from the model), not a missing-file message.
 
 - Story look: when two creatures are named in one sentence, the one named first keeps the screen ("The wolf easily killed and ate the sheep" showed the sheep and the story lost its wolf); a creature still replaces a person.

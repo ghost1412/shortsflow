@@ -557,3 +557,21 @@ def test_a_full_date_is_a_date_not_a_number_to_show_big():
     for label in ("28 sites in June", "300,000 computers", "1500 servers", "5 years after the war", "May 2 million votes"[:5]):
         assert not cs.is_dated(label), label
     assert cs.drop_years(["28 June 1919 signing", "6 times higher prices", "150 years"]) == ["6 times higher prices", "150 years"]
+
+
+def test_a_section_that_repeats_an_earlier_one_is_asked_for_again():
+    template = cs.load_template("story")[:2]
+    a, b = template[0]["id"], template[1]["id"]
+    same = "Acme was breached in March 2021. A stolen password was the way in. Attackers reached 4,200 customer records at the Acme payment portal."
+    own = "Attackers used a stolen password. They reached 4,200 customer records. The Acme payment portal was breached in March 2021."
+    rows = lambda second: json.dumps({"title": "T", "sections": [{"id": a, "narration": same, "on_screen": ["Stolen password"], "cites": ["S1"]},
+                                                                  {"id": b, "narration": second, "on_screen": ["Customer records"], "cites": ["S1"]}]})
+    asked = []
+
+    def ask(prompt):
+        if prompt.startswith("Write more narration"):
+            asked.append(prompt)
+            return json.dumps({"narration": own})
+        return rows(same)
+    script = cs.write_script("Acme breach", template, [{"id": "S1", "ref": "r", "text": SRC}], ask, length="short")
+    assert any("(nothing yet)" in q for q in asked) and script["sections"][1]["narration"] == own
