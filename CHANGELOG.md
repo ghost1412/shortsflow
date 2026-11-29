@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Voice server narrator: a little faster (pace 0.35, played 1.1 times faster with the pitch kept; `SHORTSFLOW_VOICE_SPEED` sets it, 1.0 is as spoken), because the slower delivery felt slow.
+
 - Story look: a sentence that says early on that she is "suddenly blessed with remarkable fortune" is cut before the last section, like other foreshadowing.
 
 - Story look: the script prompt asks for the names the story gives its characters (Cinderella, the stepmother), not "a young girl" or "a female persecutor", so the picture can follow who is meant.

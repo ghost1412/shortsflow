@@ -21,7 +21,8 @@ import urllib.request
 DEFAULT_URL = "http://127.0.0.1:8080"
 MOODS = {"calm": 0.35, "serious": 0.45, "warm": 0.55, "tense": 0.65, "excited": 0.8}
 DEFAULT_MOOD = "warm"
-PACE = 0.25         # the server's cfg_weight: lower speaks slower and more evenly (its own default, 0.5, sounded fast and flat)
+PACE = 0.35         # the server's cfg_weight: lower speaks slower and more evenly (its own default, 0.5, sounded fast and flat)
+SPEED = 1.1        # played this much faster after speaking (pitch kept), because the slow delivery felt a bit slow to the owner
 VARIETY = 0.9       # the server's temperature: higher varies the delivery more
 
 
@@ -281,7 +282,13 @@ def speak(text, out_audio, out_subs, sample=None, mood=None, first=False, url=No
     raw = out_audio + ".wav"
     with open(raw, "wb") as f:
         f.write(wav)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-b:a", "160k", out_audio], check=True)
+    try:
+        speed = float(os.getenv("SHORTSFLOW_VOICE_SPEED") or SPEED)
+    except ValueError:
+        speed = SPEED
+    speed = min(max(speed, 0.8), 1.5)
+    faster = ["-filter:a", f"atempo={speed:.3f}"] if abs(speed - 1.0) > 0.005 else []
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, *faster, "-b:a", "160k", out_audio], check=True)
     try:
         os.remove(raw)
     except OSError:

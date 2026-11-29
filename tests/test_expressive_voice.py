@@ -153,3 +153,17 @@ def test_pace_and_variety_have_slow_defaults_and_can_be_set(monkeypatch, tmp_pat
             pass
     assert sent[0]["cfg_weight"] == ev.PACE and sent[0]["temperature"] == ev.VARIETY
     assert sent[1]["cfg_weight"] == 0.3 and sent[1]["temperature"] == ev.VARIETY
+
+
+def test_the_spoken_audio_is_sped_up_a_little_and_the_speed_can_be_set(monkeypatch, tmp_path):
+    from engine import expressive_voice as ev
+    calls = []
+    monkeypatch.setattr(ev.subprocess, "run", lambda cmd, **k: calls.append(cmd) or type("R", (), {"returncode": 0})())
+    for speed, want in ((None, f"atempo={ev.SPEED:.3f}"), ("1.0", None), ("9", "atempo=1.500")):
+        monkeypatch.delenv("SHORTSFLOW_VOICE_SPEED", raising=False)
+        if speed:
+            monkeypatch.setenv("SHORTSFLOW_VOICE_SPEED", speed)
+        calls.clear()
+        ev.speak("Hello there.", str(tmp_path / "a.mp3"), str(tmp_path / "a.json"), post=lambda u, b: b"RIFF" + b"0" * 2000, listen=lambda *a, **k: [])
+        joined = " ".join(map(str, calls[0]))
+        assert (want in joined) if want else ("atempo" not in joined)
