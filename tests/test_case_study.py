@@ -590,3 +590,8 @@ def test_a_story_section_that_only_talks_about_the_tale_is_asked_for_again():
         return json.dumps({"title": "T", "sections": [{"id": template[0]["id"], "narration": survey, "on_screen": ["Hearth"], "cites": ["S1"]}]})
     script = cs.write_script("Cinderella", template, [{"id": "S1", "ref": "r", "text": SRC + " " + own}], ask, length="short")
     assert seen and script["sections"][0]["narration"] == own
+
+
+def test_the_story_prompt_asks_for_the_names_the_story_gives():
+    prompt = cs.build_prompt("Cinderella", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": SRC}], "auto")
+    assert "the name the story gives them" in prompt and "'the protagonist'" in prompt

@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: the script prompt asks for the names the story gives its characters (Cinderella, the stepmother), not "a young girl" or "a female persecutor", so the picture can follow who is meant.
+
 - Story look: four more built-in title-card objects (castle, glass slipper, key, tree), so a ball, a palace, a shoe or a beanstalk card is drawn without asking an image model.
 
 - Story look: a section that is only talk about the tale ("in some versions ...") is asked for again, as one that repeats an earlier section is; the model's own words stay when the second try gives nothing.

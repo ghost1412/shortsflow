@@ -295,6 +295,8 @@ STORY_VOICE = (
     "someone reading a summary, a lesson or an article.\n"
     "- Tell it in the order it happens. Nothing from later may be told early: not who wins, not how it ends. Each thing is told once.\n"
     "- Only what happens INSIDE the story. Nothing about the story itself: no age, origin, author, collector, scholar, version, book or film, and no 'this is the story of'.\n"
+    "- Call every character by the name the story gives them, or by who they are to the hero (the stepmother, the fairy godmother, the prince): never 'the protagonist', "
+    "'a young girl' or 'a female persecutor'. The same name every time, so the picture can follow who is meant.\n"
     "- No introductions or biographies ('X was famous for ...'). A person is shown by what they do, say or want.\n"
     "- Short spoken sentences in everyday words, in the natural spoken form of the language (for Hindi, the Hindi people speak at home, not textbook Hindi).\n"
     "- Make the listener wonder what comes next: now and then end on 'but then ...'. The narrator TELLS: never ask a question and then answer it yourself "
