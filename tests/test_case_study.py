@@ -595,3 +595,8 @@ def test_a_story_section_that_only_talks_about_the_tale_is_asked_for_again():
 def test_the_story_prompt_asks_for_the_names_the_story_gives():
     prompt = cs.build_prompt("Cinderella", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": SRC}], "auto")
     assert "the name the story gives them" in prompt and "'the protagonist'" in prompt
+
+
+def test_the_story_prompt_tells_an_incident_as_it_happened_to_people():
+    prompt = cs.build_prompt("A hack", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": SRC}], "auto")
+    assert "real event or incident" in prompt and "Follow one person or one small group" in prompt and "Do not read out dates, clock times" in prompt

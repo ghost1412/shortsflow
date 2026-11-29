@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: when the sources report a real event (a hack, a trial), the script prompt asks for it to be told as it happened to one person or small group, in order, without dates, clock times or exact counts read out.
+
 - Story look: when the image model that checks drawings gives nothing usable twice in a row (a spent daily quota), it is not asked again in that run; before, every drawn object waited 3 tries of 35 seconds each, and a render ran for the better part of an hour.
 
 - Voice server narrator: a little faster (pace 0.35, played 1.1 times faster with the pitch kept; `SHORTSFLOW_VOICE_SPEED` sets it, 1.0 is as spoken), because the slower delivery felt slow.
