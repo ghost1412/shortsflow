@@ -181,3 +181,10 @@ def test_a_dropped_card_does_not_bring_back_the_face_the_last_section_ended_on()
     far = {"characters": {}, "sections": [{"beats": [face("Employee", 1)]}, {"beats": [face("Elon Musk", 1)]}, {"beats": [card(1)]}]}
     sr.drop_unrelated_symbols(far, {})
     assert far["sections"][2]["beats"][0]["character"] == "Elon Musk" or far["sections"][2]["beats"][0]["character"] is None
+
+
+def test_places_and_events_are_not_sent_to_the_object_drawer():
+    from engine import case_story as cs
+    assert cs.is_place("kitchen") and cs.is_place("Grand Ball") and not cs.is_place("glass slipper") and not cs.is_place("")
+    plan = {"sections": [{"beats": [], "props": [{"object": "kitchen", "sentence": 1}, {"object": "grand ball", "sentence": 2}, {"object": "pumpkin coach", "sentence": 3}]}]}
+    assert cs.wanted_drawings(plan, {}) == ["pumpkin coach"]

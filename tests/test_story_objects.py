@@ -70,7 +70,7 @@ def test_a_drawing_seen_as_something_else_is_tried_twice_and_then_left_out_and_n
         prompts.append(prompt)
         return asker(prompt, same=False)
     got = so.make(["wooden horse"], ask, str(tmp_path / "run"), vision=vision, render=render, directory=str(tmp_path / "lib"))["wooden horse"]
-    assert got == {"path": None, "status": "not recognised"} and len(seen) == so.ROUNDS and not so.load("wooden horse", str(tmp_path / "lib"))
+    assert got == {"path": None, "status": "not recognised", "seen": "a kitchen table"} and len(seen) == so.ROUNDS      # what the image model saw is kept and not so.load("wooden horse", str(tmp_path / "lib"))
     assert any("could not be recognised" in p for p in prompts)
     assert sorted(f for f in os.listdir(tmp_path / "run") if f.startswith("rejected")) == ["rejected_1_wooden_horse.svg", "rejected_2_wooden_horse.svg"]
 

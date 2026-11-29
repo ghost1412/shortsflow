@@ -201,12 +201,14 @@ def same_question(pairs):
             "\n\nReply with raw JSON only: {\"verdicts\": [{\"id\": 1, \"same\": true}]}")
 
 
-def check(drawings, folder, vision, ask, render=None):
+def check(drawings, folder, vision, ask, render=None, seen_out=None):
     """{name: True or False} for [(name, svg document)]: described blind by the image model, then compared with the wanted name by the text model. None when it
-    cannot be checked."""
+    cannot be checked. `seen_out`, when given, is filled with {name: what the image model said it saw}, so a rejection can say what the drawing looked like."""
     seen = describe_all([d for _, d in drawings], folder, vision, render)
     if seen is None or not ask:
         return None
+    if seen_out is not None:
+        seen_out.update({n: s for (n, _), s in zip(drawings, seen)})
     def compare():
         from engine.script_gen import robust_json_parse
         return rows_of(robust_json_parse(ask(same_question([(n, s) for (n, _), s in zip(drawings, seen)]))), "verdicts") or None
@@ -268,7 +270,8 @@ def make(names, ask, folder, vision=None, render=None, directory=None, setting="
                 drawn.append((name, svg_doc(markup)))
             else:
                 results[name] = {"path": None, "status": "not drawn"}
-        verdicts = check(drawn, folder, vision, ask, render) if drawn else {}
+        looked = {}
+        verdicts = check(drawn, folder, vision, ask, render, seen_out=looked) if drawn else {}
         todo = []
         for name, document in drawn:
             if verdicts is None:                       # nothing can look at it: used here, flagged, never saved
@@ -278,10 +281,10 @@ def make(names, ask, folder, vision=None, render=None, directory=None, setting="
                 results[name] = {"path": _write(folder, name, document), "status": "checked"}
             else:
                 _write(folder, f"rejected_{round_ + 1}_{name}", document)          # kept in the run for a person to see, never used
-                results[name] = {"path": None, "status": "not recognised"}
+                results[name] = {"path": None, "status": "not recognised", "seen": looked.get(name, "")}
                 todo.append(name)
         if not todo:
             break
     for name, got in results.items():
-        print(f"[Log] Story drawing '{name}': {got['status']}.")
+        print(f"[Log] Story drawing '{name}': {got['status']}" + (f" (the image model saw: {' '.join(str(got['seen']).split())[:80]})" if got.get("seen") else "") + ".")
     return results

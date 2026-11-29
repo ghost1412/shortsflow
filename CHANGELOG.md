@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a drawing the image check rejects now says what the image model saw ("not recognised (the image model saw: a kitchen table)"), and places and events (kitchen, grand ball, hall, forest) are no longer sent to the one-object drawer, since the backdrop shows them and their drawings failed the check.
+
 - Speaker switching: a missing decision (a missed face, a quiet frame) no longer restarts the count toward a camera switch. On the two saved test clips: wrong-person time 2.5+2.2 s -> 2.5+0.9 s (0 s + 0.9 s with the turn rule), right-person time 11.0+14.2 s -> 10.6+13.6 s (the price: a little less close-up time, a little more wide shot).
 
 - Highlights: the keyword fallback for a chapter title (used when the model fails) skips adverbs and a few filler verbs ("How, Gets, Sometimes" became "Share, ..."), and counts a word less when it fills every other chapter too.

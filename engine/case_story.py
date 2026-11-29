@@ -362,6 +362,15 @@ def free_slot(row, count, k):
     return before, here
 
 
+PLACE_WORDS = frozenset("kitchen ballroom ball hall room forest woods village town city kingdom palace festival feast party wedding banquet dance market field meadow cave garden".split())
+
+
+def is_place(name):
+    """A place or an event ("kitchen", "grand ball"): the backdrop shows it, a one-object drawing of it comes out as a table or a crowd and fails its check."""
+    words = re.findall(r"[a-z]+", str(name).lower())
+    return bool(words) and words[-1] in PLACE_WORDS
+
+
 def misfit_cards(plan_):
     """The titles of cards whose built-in symbol says nothing about the title (a treasure chest on "Phone Numbers"): the card is better drawn for what it names."""
     from engine.story_review import _fits_symbol
@@ -379,6 +388,7 @@ def wanted_drawings(plan_, script):
     beside the speaker if no card fits."""
     names = [o["object"] for row in plan_["sections"] for o in row.get("props", []) if not kit_emblem(o["object"])]
     names += [n for n in misfit_cards(plan_) if not kit_emblem(n)]
+    names = [n for n in names if not is_place(n)]                # the sky and ground behind the speaker already show a place or an event
     return list(dict.fromkeys(names))[:MAX_DRAWINGS]
 
 
