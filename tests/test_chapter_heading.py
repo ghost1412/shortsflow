@@ -27,8 +27,28 @@ def test_an_unreadable_reply_is_asked_again_and_then_said_out_loud(capsys):
 def test_a_refused_title_is_asked_for_once_more_and_only_then_replaced_by_keywords(capsys):
     highlights = [{"start": 0.0, "end": 20.0}, {"start": 30.0, "end": 50.0}, {"start": 60.0, "end": 80.0}]
     segments = [{"start": s, "end": s + 10, "text": t} for s, t in ((1.0, SAID), (31.0, "water flows along the channel to your mouth"), (61.0, "we are returning to Earth soon"))]
-    replies = [{"titles": ["Eye Health Issues", "Rocket Fuel Prices", "Returning to Earth"]}, {"titles": ["Other", "Drinking From a Channel", "Other"]}]
+    replies = [{"titles": ["Eye Health Issues", "Rocket Fuel Prices", "Returning to Earth"]}, {"title": "Drinking From a Channel"}]       # the retry asks for that one chapter only
     chapters = ch.build_chapters(highlights)
     ch.title_chapters(chapters, highlights, segments, ask=lambda p: replies.pop(0))
     assert [c["title"] for c in chapters] == ["Eye Health Issues", "Drinking From a Channel", "Returning to Earth"] and not replies
     assert "Rocket Fuel Prices" in capsys.readouterr().out
+
+
+def test_a_small_model_that_cannot_title_every_chapter_at_once_is_asked_for_the_refused_one_alone():
+    highlights = [{"start": 0.0, "end": 20.0}, {"start": 30.0, "end": 50.0}, {"start": 60.0, "end": 80.0}]
+    segments = [{"start": s, "end": s + 10, "text": t} for s, t in ((1.0, SAID), (31.0, "water flows along the channel to your mouth"), (61.0, "we are returning to Earth soon"))]
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        if len(asked) == 1:
+            return {"titles": ["Eye Health Issues", "Rocket Fuel Prices", "Returning to Earth"]}
+        return "unreadable" if len(asked) == 2 else {"title": "Water Along The Channel"}           # one unreadable answer, then a good one
+    chapters = ch.build_chapters(highlights)
+    ch.title_chapters(chapters, highlights, segments, ask=ask)
+    assert chapters[1]["title"] == "Water Along The Channel" and len(asked) == 3                    # the other chapters were not asked for again
+    assert "channel to your mouth" in asked[1] and "Eye Health" not in asked[1]
+
+
+def test_junk_filler_words_are_not_keywords():
+    assert ch.keyword_title("being being while around kidney kidney kidney stones stones") == "Kidney, Stones"

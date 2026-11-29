@@ -14,6 +14,8 @@ TITLE_MAX = 48
 _STOP = set("""a an and are as at be but by for from had has have he her his i if in is it its just like me my no not of on or
 our out she so than that the their them then there these they this to too up us was we were what when which who will with you
 your yeah okay um uh gonna got get going know really very about into over also took said says say thing things people ask first
+being been while after before those where every each only such same through between another anything something everything someone everyone though maybe kind sort
+together around often always never again already ever whole little own part parts
 now back here right good great well one all can do does did would could should much many some more most other because still even way
 make made see look want need think thought let lot time come came go went yes sure actually basically excellent amazing""".split())
 
@@ -141,6 +143,32 @@ def llm_titles(texts, ask=None):
     return None
 
 
+def one_title(text, ask=None, tries=2):
+    """A title for ONE chapter text from the LLM (the retry for a chapter whose title was refused), '' when nothing usable came back."""
+    if not str(text or "").strip():
+        return ""
+    if ask is None:
+        from engine.script_gen import get_llm_response, robust_json_parse
+
+        def ask(prompt):
+            return robust_json_parse(get_llm_response(prompt, temperature=0.4, max_tokens=200, timeout=40))
+    prompt = ("This is what is said in one chapter of a video:\n"
+              f'"{text[:500]}"\n'
+              f"Write a short, plain YouTube chapter title for it (2-6 words, under {TITLE_MAX} characters, no timestamps, no quotes, no emoji) that says what it is "
+              'about, using words from what is said. Return ONLY JSON: {"title": "..."}')
+    for _ in range(tries):
+        try:
+            data = ask(prompt)
+        except Exception:
+            return ""
+        title = data.get("title") if isinstance(data, dict) else (data[0] if isinstance(data, list) and data and isinstance(data[0], str) else None)
+        if isinstance(title, list):
+            title = title[0] if title else None
+        if isinstance(title, str) and title.strip():
+            return _clean_title(title)
+    return ""
+
+
 def _is_heading(title):
     """"Eye Health Issues": every longer word capitalised. A chapter title is usually written so, and then a capital does not mark a name."""
     longer = [w for w in re.findall(r"[A-Za-z][\w'’]*", title) if len(w) > 3]
@@ -166,12 +194,13 @@ def title_chapters(chapters, highlights, transcript_segments, ask=None):
     texts = [chapter_text(c, highlights, transcript_segments) for c in chapters]
     from_llm = llm_titles(texts, ask=ask) or [""] * len(chapters)
     refused = [i for i, t in enumerate(from_llm) if t and not grounded_title(t, texts[i])]
+    missing = [i for i, t in enumerate(from_llm) if not t]
     if refused:                                  # one title that goes beyond what is said: ask once more before using keywords
         print("[Log] Chapter title(s) not supported by what is said, asking again: " + "; ".join(repr(from_llm[i]) for i in refused))
-        second = llm_titles(texts, ask=ask) or [""] * len(chapters)
-        for i in refused:
-            if grounded_title(second[i], texts[i]):
-                from_llm[i] = second[i]
+    for i in sorted({*refused, *(missing if from_llm and any(from_llm) else [])}):       # only those chapters, one at a time: a small model that cannot answer for all of them can for one
+        again = one_title(texts[i], ask=ask)
+        if again and grounded_title(again, texts[i]):
+            from_llm[i] = again
     for i, c in enumerate(chapters):
         t = from_llm[i]
         if not grounded_title(t, texts[i]):
