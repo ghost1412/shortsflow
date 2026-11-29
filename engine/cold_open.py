@@ -14,7 +14,7 @@ import os
 import re
 import subprocess
 
-from engine.highlight_quality import POINTS_BACK, _is_leadin, _points_back, sentence_spans
+from engine.highlight_quality import POINTS_BACK, _is_leadin, _points_back, sentence_spans, weak_opening
 from engine.topics import clip_counter, cosine
 
 MIN_CLIP = 14.0          # shorter clips are not worth a teaser
@@ -59,6 +59,8 @@ def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_
             continue
         if _points_back(text):
             continue                                      # the first thing heard cannot lean on something the viewer has not heard
+        if weak_opening(text):
+            continue                                      # "And then after that ...", "Um, so ...": no first line either
         opening = [w for w in words if s - 0.01 <= float(w["start"]) <= e][:FIRST_WORDS]
         if any(float(w["end"]) - float(w["start"]) < NO_LENGTH or " " in str(w["word"]).strip() for w in opening):    # or words reel_words joined
             continue                                      # the cut would start part-way through the line

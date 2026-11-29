@@ -6,7 +6,7 @@
 
 Per reel: moments, total seconds, how many start / end on a sentence, weak openings, trailing-off ends, moments under 15 s,
 jarring jumps (two moments that are close neighbours in the video, cut apart), whether the first moment opens strongly, and
-where in the video the reel starts. No video, no render, no network unless --ai.
+where in the video the reel starts, and whether --cold_open would find a clean teaser (the sentence is printed). No video, no render, no network unless --ai.
 """
 import argparse
 import contextlib
@@ -81,6 +81,27 @@ def measure(moments, transcript, gap=20.0):
     return r
 
 
+def reel_words(moments, transcript):
+    """[{word, start, end}] of the reel on its own timeline (the moments one after the other), as cold open sees them, and the reel's length."""
+    out, offset = [], 0.0
+    for h in sorted(moments, key=lambda h: float(h["start"])):
+        s, e = float(h["start"]), float(h["end"])
+        for seg in transcript.get("segments", []):
+            for w in seg.get("words") or []:
+                if "start" in w and "end" in w and float(w["start"]) >= s and float(w["end"]) <= e and str(w.get("word", "")).strip():
+                    out.append({"word": w["word"], "start": offset + float(w["start"]) - s, "end": offset + float(w["end"]) - s})
+        offset += e - s
+    return out, offset
+
+
+def teaser(moments, transcript):
+    """The sentence --cold_open would put first on this reel, or None when it finds no clean one (same checks as the real run, on the transcript alone)."""
+    from engine import cold_open
+    words, duration = reel_words(moments, transcript)
+    hook = cold_open.pick_hook(words, duration, min_clip=cold_open.MIN_CLIP)
+    return hook["text"] if hook else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.path.join(ROOT, "docs", "gold", "transcripts"))
@@ -92,7 +113,10 @@ def main():
     LEGACY = a.legacy
     for path in sorted(glob.glob(os.path.join(a.dir, "*.json"))):
         hl, tr = reel(path, a.target, a.ai)
-        print(os.path.basename(path)[:-5].ljust(16), json.dumps(measure(hl, tr)))
+        m = measure(hl, tr)
+        line = teaser(hl, tr)
+        m["teaser"] = bool(line)
+        print(os.path.basename(path)[:-5].ljust(16), json.dumps(m), "| teaser:", (line or "none")[:70])
 
 
 if __name__ == "__main__":

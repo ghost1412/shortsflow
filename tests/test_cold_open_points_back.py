@@ -35,3 +35,16 @@ def test_a_clip_that_opens_on_a_pronoun_starts_one_sentence_earlier():
     nothing = [(0.0, 4.0, "Okay."), (4.5, 9.0, "It was the admin tools, which can change any account.")]
     assert hq.snap_clip({"start": 4.6, "end": 14.0}, nothing)["start"] >= 4.5          # a weak opening before it is no better: not used
     assert hq.snap_clip({"start": 4.6, "end": 14.0, "lead_trim": True}, spans)["start"] == 4.6     # a clip already trimmed is left alone
+
+
+def test_a_sentence_that_opens_on_a_connective_is_not_the_teaser():
+    from engine import cold_open as co
+    def words(text, start):
+        out, t = [], start
+        for w in text.split():
+            out.append({"word": w, "start": round(t, 2), "end": round(t + 0.3, 2)}); t += 0.32
+        return out
+    ws = words("Welcome to the talk today everyone.", 0.0) + words("We will cover three things in this talk.", 3.0) \
+        + words("And then after that, we do what every mission does.", 8.0) + words("Nobody expected this to change everything.", 14.0) + words("Thanks for listening.", 20.0)
+    hook = co.pick_hook(ws, 30.0, score_fn=lambda t: 5.0 if t.startswith("And then") else 1.0)
+    assert hook and not hook["text"].startswith("And then")

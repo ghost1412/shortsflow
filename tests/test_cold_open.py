@@ -20,7 +20,7 @@ def _words(sentences, wd=0.3, gap=0.5):
 
 
 SENT = ["So, um, okay.", "Here is how the whole story begins today.", "Then a second ordinary thing happens next.",
-        "Another calm sentence about nothing special at all.", "And then the answer is two hundred dollars a month!",
+        "Another calm sentence about nothing special at all.", "The answer is two hundred dollars a month!",
         "That is all for the closing remark."]
 
 
