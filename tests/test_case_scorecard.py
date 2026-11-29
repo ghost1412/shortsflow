@@ -106,3 +106,12 @@ def test_a_narrator_that_asks_and_answers_itself_is_counted_and_fails_the_script
     m = sc.score(script)
     assert m["self_answers"] == 1 and sc.score(GOOD)["self_answers"] == 0 and sc.passes(sc.score(GOOD)) and not sc.passes(m)
     assert "self-answers" in sc.table({"rainbow": dict(m, model="cloud")}).splitlines()[0]
+
+
+def test_a_run_that_wrote_no_script_says_why_from_its_own_output(tmp_path):
+    class Done:
+        stdout = "[Log] start\n[Warning] Google Gemini is having problems right now (error 503). Retry in a few minutes.\n"
+        stderr = ""
+    results = sc.run(["rainbow"], str(tmp_path), runner=lambda *a, **k: Done(), log=lambda *a: None)
+    assert "503" in results["rainbow"] and "No such file" not in results["rainbow"]
+    assert sc.last_problem("nothing wrong here") == "" and sc.last_problem(None) == ""

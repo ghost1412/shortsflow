@@ -105,6 +105,12 @@ def table(results):
     return "\n".join(lines)
 
 
+def last_problem(output, limit=80):
+    """The last error or warning line of a run's output ('' when there is none): why a run wrote no script, which a missing-file message does not say."""
+    lines = [" ".join(l.split()) for l in str(output or "").splitlines() if "[Error]" in l or "[Warning]" in l]
+    return lines[-1][:limit] if lines else ""
+
+
 def command(topic, out_dir, length="standard", llm="auto", python=None):
     """The command line of one script-only run for a topic key of TOPICS (the folder it writes is `out_dir`)."""
     prompt, url = TOPICS[topic]
@@ -127,5 +133,6 @@ def run(topics, out_root, length="standard", llm="auto", runner=subprocess.run, 
             # the model that wrote it: when the cloud model fails the run says so and carries on with the one on this PC (thinner scripts)
             results[topic]["model"] = "local fallback" if llm == "local" or "using the model on this PC" in said or "Local LLM (" in said else "cloud"
         except Exception as e:
-            results[topic] = f"no script ({' '.join(str(e).split())[:60]})"
+            why = last_problem(locals().get("said", "")) or ' '.join(str(e).split())[:60]
+            results[topic] = f"no script ({why})"
     return results

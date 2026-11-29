@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Case scorecard: a topic that wrote no script now says why from the run's own last error or warning line (for example a 503 from the model), not a missing-file message.
+
 - Story look: when two creatures are named in one sentence, the one named first keeps the screen ("The wolf easily killed and ate the sheep" showed the sheep and the story lost its wolf); a creature still replaces a person.
 
 - Story look: a creature the narration names at least twice (the wolf of a wolf story) joins the cast when the model's list of what must be seen left it out, and is shown where the narration names it. The cloud-planned wolf had no wolf on screen.
