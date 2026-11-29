@@ -2979,9 +2979,9 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
         _save_tight(target, "")
         active_shots = None
         if mode == "shorts" and layout in ("active", "auto"):
-            from engine.speaker_focus import plan_speaker_shots
+            from engine.speaker_focus import plan_speaker_shots, clip_words
             try:
-                active_shots = plan_speaker_shots(source_path, hi['start'], hi['end'], ffmpeg_exe=ffmpeg_exe)
+                active_shots = plan_speaker_shots(source_path, hi['start'], hi['end'], ffmpeg_exe=ffmpeg_exe, words=clip_words(transcript_data, hi['start'], hi['end']))
             except Exception as e:
                 print(f"[Warning] Active-speaker analysis failed for clip {i+1}: {e}")
             if active_shots:

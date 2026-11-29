@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Speaker switching: after a question and a pause of at least 0.35 s, the person who asked is not shown as the speaker while the answer goes on (a close-up of the listener becomes the wide shot). On the saved test interview clip the wrong-person time falls from 2.5 s to 0 s, the right-person time stays 11.0 s and the wide shot grows from 7.2 s to 9.7 s. One clip so far; a rhetorical question answered by the same person shows the wide shot for that stretch.
+
 - Speaker switching: an offline bench (`scripts/speaker_bench.py record|replay`) saves the numbers of a clip once (faces, mouth motion, loudness, pitch: no footage) and replays the decision and shot rules on them in seconds, scoring time on the person who talks, on the wrong person and on the split view; the decision step is now its own function (`speaker_focus.decide_speakers`).
 
 - Shorts: a caption line no longer ends on a word that leans on the next one ("the", "to", "from", "and"): on the four test transcripts that cut such line endings from about 25% of lines to about 5% (KARAOKE, NEON, BAR, MARKER, SIMPLE, TYPEWRITER styles; not yet seen in a render).

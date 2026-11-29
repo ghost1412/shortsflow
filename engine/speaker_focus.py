@@ -276,7 +276,55 @@ def decide_speakers(samples, env, f0=None):
     return decisions
 
 
-def plan_speaker_shots(video_path, start, end, ffmpeg_exe=None):
+def clip_words(transcript, start, end):
+    """[{word, start, end}] of the words inside [start, end] of a transcript ({"segments": [{"words": [...]}]}), with times counted from `start`."""
+    out = []
+    for seg in (transcript or {}).get("segments", []):
+        for w in seg.get("words") or []:
+            if "start" in w and "end" in w and str(w.get("word", "")).strip() and float(w["start"]) >= start - 0.05 and float(w["end"]) <= end + 0.05:
+                out.append({"word": w["word"], "start": float(w["start"]) - start, "end": float(w["end"]) - start})
+    return out
+
+
+TURN_GAP = 0.35        # a question ends and the next word comes at least this much later: someone else answers
+TURN_PAUSE = 0.4       # the answer is one stretch of speech until a pause this long
+
+
+def turn_windows(words, turn_gap=TURN_GAP, pause=TURN_PAUSE):
+    """[(start, end, asked_at)] for the stretches where somebody ANSWERS: after a word that ends a question ("?" in its text, or "q": true), a gap of at least `turn_gap`
+    seconds, then speech until the next pause of `pause` seconds (or the last word). `asked_at` is when the question ended. `words` are [{word, start, end}] with times from the
+    clip's start. Whoever asked is not the one who talks in such a stretch."""
+    out = []
+    for i, w in enumerate(words[:-1]):
+        question = bool(w.get("q")) or str(w.get("word", "")).strip().endswith("?")
+        nxt = words[i + 1]
+        if not question or float(nxt["start"]) - float(w["end"]) < turn_gap:
+            continue
+        end = float(words[-1]["end"])
+        for a, b in zip(words[i + 1:], words[i + 2:]):
+            if float(b["start"]) - float(a["end"]) >= pause:
+                end = float(a["end"])
+                break
+        out.append((float(nxt["start"]), end, float(w["end"])))
+    return out
+
+
+def apply_turns(times, decisions, windows, look_back=3.0):
+    """The decisions with the asker taken off the screen while somebody answers: in each answer window, a decision for the same person who was on screen when the question
+    was asked becomes "split" (doubt shows both people; a wrong close-up of the listener is worse than a wide shot)."""
+    out = list(decisions)
+    for start, end, asked_at in windows:
+        before = [d for t, d in zip(times, decisions) if asked_at - look_back <= t <= asked_at and d in ("L", "R")]
+        if not before:
+            continue
+        asker = max(set(before), key=before.count)
+        for i, t in enumerate(times):
+            if start <= t < end and out[i] == asker:
+                out[i] = "split"
+    return out
+
+
+def plan_speaker_shots(video_path, start, end, ffmpeg_exe=None, words=None):
     """
     Returns a list of shots [{"start", "end", "target": "L"|"R"|"split", "cx": {"L": x, "R": x}}]
     with times relative to the clip start, or None when the clip doesn't look like a 2-person shot.
@@ -295,6 +343,8 @@ def plan_speaker_shots(video_path, start, end, ffmpeg_exe=None):
     env = _audio_envelope(video_path, start, end, SAMPLE_FPS, ffmpeg_exe)
 
     decisions = decide_speakers(samples, env, f0=_pitch_track(video_path, start, end, SAMPLE_FPS, ffmpeg_exe) if env is not None else None)
+    if words:                          # who asked and who answers: the one who asked is not shown as the speaker while the answer goes on
+        decisions = apply_turns([s["t"] for s in samples], decisions, turn_windows(words))
 
     # 2. Shots with minimum dwell and switch persistence
     shots = shots_from_decisions([s["t"] for s in samples], decisions, end - start)

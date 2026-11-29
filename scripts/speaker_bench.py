@@ -43,14 +43,16 @@ def record(video, start, end, out_path, truth):
     print(f"saved {len(samples)} samples to {out_path}")
 
 
-def shots_of(data):
-    """The shots the current rules make from the saved numbers of one clip."""
+def shots_of(data, turns=True):
+    """The shots the current rules make from the saved numbers of one clip (`turns` False leaves the who-asked-who-answers rule out, to compare)."""
     import numpy as np
     from engine import speaker_focus as sf
     samples = data["samples"]
     env = None if data.get("env") is None else np.array(data["env"], dtype=float)
     f0 = None if data.get("f0") is None else np.array([np.nan if x is None else x for x in data["f0"]], dtype=float)
     decisions = sf.decide_speakers(samples, env, f0)
+    if turns and data.get("words"):
+        decisions = sf.apply_turns([s["t"] for s in samples], decisions, sf.turn_windows(data["words"]))
     return sf.shots_from_decisions([s["t"] for s in samples], decisions, data["length"])
 
 
@@ -75,10 +77,12 @@ def replay(paths):
             data = json.load(f)
         import contextlib
         import io
-        with contextlib.redirect_stdout(io.StringIO()):
-            shots = shots_of(data)
-        result = score(shots, [tuple(x) for x in data["truth"]], data["length"])
-        print(os.path.basename(path).ljust(28), json.dumps(result), "shots:", " ".join(f"{s['target']}@{s['start']:.1f}" for s in shots))
+        for turns in (False, True):
+            with contextlib.redirect_stdout(io.StringIO()):
+                shots = shots_of(data, turns=turns)
+            result = score(shots, [tuple(x) for x in data["truth"]], data["length"])
+            label = ("with turns" if turns else "no turns").ljust(10)
+            print(os.path.basename(path)[:22].ljust(23), label, json.dumps(result), "shots:", " ".join(f"{s['target']}@{s['start']:.1f}" for s in shots))
 
 
 def main():
