@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Highlights: the keyword fallback for a chapter title (used when the model fails) skips adverbs and a few filler verbs ("How, Gets, Sometimes" became "Share, ..."), and counts a word less when it fills every other chapter too.
+
 - Shorts: a line of trailing-off fragments ("... Wikimedia platforms... ...what's next...") counts as a weak opening, so a clip is moved off it; the picker benchmark is unchanged.
 
 - Shorts: a clip no longer opens on greetings and thanks ("Great. Thanks. All right."): up to three such little sentences are skipped at the start, as long as the clip keeps at least 60% of its length. The picker benchmark is unchanged (0.208 / 0.40); on the test podcast one clip that opened on that chat now starts on "Jessica saying hi from Chicago."

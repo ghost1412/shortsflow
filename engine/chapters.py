@@ -17,7 +17,9 @@ your yeah okay um uh gonna got get going know really very about into over also t
 being been while after before those where every each only such same through between another anything something everything someone everyone though maybe kind sort
 together around often always never again already ever whole little own part parts
 now back here right good great well one all can do does did would could should much many some more most other because still even way
-make made see look want need think thought let lot time come came go went yes sure actually basically excellent amazing""".split())
+make made see look want need think thought let lot time come came go went yes sure actually basically excellent amazing
+how gets takes take taking sometimes typically usually second moment moments themselves different anyone anybody nothing everybody
+thank thanks talking doing happy days day max""".split())
 
 
 def reel_timeline(highlights, xf=0.25, durations=None):
@@ -86,19 +88,27 @@ def chapter_text(chapter, highlights, transcript_segments, limit=600):
     return " ".join(p for p in parts if p).strip()[:limit]
 
 
-def keyword_title(text, max_len=TITLE_MAX):
-    """Fallback title: the most frequent content words, in the order they first appear, capitalised ('Pricing, Subscription')."""
+def keyword_title(text, max_len=TITLE_MAX, others=()):
+    """Fallback title: the most frequent content words, in the order they first appear, capitalised ('Pricing, Subscription'). With the texts of the OTHER chapters
+    (`others`) a word that fills every chapter ("how", "gets", "sometimes") counts for little and one this chapter is about counts for more."""
     words = [w for w in re.findall(r"[A-Za-z][A-Za-z'’-]{2,}", text or "")]
     counts, first = {}, {}
     for i, w in enumerate(words):
         lw = w.lower()
-        if lw in _STOP or "'" in lw or "\u2019" in lw:      # a contraction (I'm, that's, don't) is not a topic
+        if lw in _STOP or "'" in lw or "\u2019" in lw or (len(lw) > 5 and lw.endswith("ly")):      # a contraction (I'm, that's, don't) or an adverb is not a topic
             continue
         counts[lw] = counts.get(lw, 0) + 1
         first.setdefault(lw, i)
     if not counts:
         return ""
-    top = sorted(counts, key=lambda w: (-counts[w], first[w]))[:3]
+    if others:
+        import math
+        n = len(others) + 1
+        have = lambda w: sum(1 for o in others if re.search(rf"{re.escape(w)}", str(o or ""), re.I))
+        score = {w: counts[w] * math.log((n + 1) / (1 + have(w) + 0.5)) for w in counts}
+        top = sorted(counts, key=lambda w: (-score[w], first[w]))[:3]
+    else:
+        top = sorted(counts, key=lambda w: (-counts[w], first[w]))[:3]
     top.sort(key=lambda w: first[w])
     title = ", ".join(w.capitalize() for w in top)
     return title[:max_len].rstrip(", ")
@@ -204,7 +214,7 @@ def title_chapters(chapters, highlights, transcript_segments, ask=None):
     for i, c in enumerate(chapters):
         t = from_llm[i]
         if not grounded_title(t, texts[i]):
-            t = keyword_title(texts[i])
+            t = keyword_title(texts[i], others=texts[:i] + texts[i + 1:])
         c["title"] = t or f"Part {i + 1}"
     chapters[0]["title"] = chapters[0]["title"] or "Intro"
     seen = set()

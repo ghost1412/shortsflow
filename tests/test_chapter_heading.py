@@ -63,3 +63,11 @@ def test_two_chapters_never_share_a_title(monkeypatch):
     monkeypatch.setattr(ch, "chapter_text", lambda c, h, s, limit=600: "exercise treadmill muscles bones" if c["start"] else "space patents inventions astronauts")
     out = ch.title_chapters(chaps, [], segs)
     assert out[0]["title"].lower() == "space patents" and out[1]["title"].lower() != out[0]["title"].lower()
+
+
+def test_the_keyword_title_skips_filler_verbs_and_adverbs():
+    from engine import chapters as ch
+    text = "How it gets sometimes typically quiet. The airlock door and the airlock window: airlock airlock. Window light, window light."
+    title = ch.keyword_title(text).lower()
+    assert "airlock" in title and "window" in title
+    assert not any(w in title for w in ("how", "gets", "sometimes", "typically"))
