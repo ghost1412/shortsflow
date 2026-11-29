@@ -747,6 +747,8 @@ def attach(script, session_dir, aspect, ask, words, timing, vision=None, render=
     objects = story_objects.make(wanted, ask, folder, vision=vision, render=render, setting=setting) if wanted else {}
     drawn = {name: got["path"] for name, got in objects.items() if got["path"]}
     use_drawings_for_misfits(plan_, drawn)
+    from engine.story_review import drop_unrelated_symbols
+    drop_unrelated_symbols(plan_, {})                  # a card whose symbol still does not fit (no drawing could be made for it): the speaker stays on screen
     add_object_cards(plan_, script, drawn)
     add_asides(plan_, script, drawn)
     review, plan_ = reviewed(plan_, script, ask, session_dir, folder, drawn, vision, render)

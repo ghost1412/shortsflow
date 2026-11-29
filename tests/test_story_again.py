@@ -138,3 +138,13 @@ def test_a_card_whose_symbol_does_not_fit_its_title_shows_the_drawing_of_what_it
     assert "phone numbers" in cs.wanted_drawings(plan, {})
     cs.use_drawings_for_misfits(plan, {"phone numbers": "x.svg", "treasure chest": "y.svg"})
     assert beat["emblem"] == "custom:phone numbers" and fits["emblem"] == "box"
+
+
+def test_a_misfit_card_with_no_drawing_gives_the_screen_back_to_the_speaker():
+    from engine import story_review as sr
+    speak = {"sentence": 1, "character": "Employee", "name": "Employee", "role": "", "mood": "", "emblem": "", "big": "", "label": ""}
+    card = {"sentence": 2, "character": None, "name": "Double Bitcoin", "role": "", "mood": "", "emblem": "box", "big": "", "label": ""}
+    plan = {"characters": {"Employee": {}}, "sections": [{"beats": [speak, card], "props": []}]}
+    report = {}
+    sr.drop_unrelated_symbols(plan, report)
+    assert report["symbols"][0]["name"] == "Double Bitcoin" and all(b.get("emblem") != "box" for b in plan["sections"][0]["beats"])

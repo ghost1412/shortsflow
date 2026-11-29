@@ -219,8 +219,12 @@ def _headgear(spec, skin):
                 f'<rect x="262" y="132" width="76" height="12" rx="6" fill="{base}"/>')
     if kind == "hood":
         base = COLOURS[spec["outfit_colour"]]
-        return (f'<path d="M170 400 Q150 120 300 78 Q450 120 430 400 Q410 250 300 214 Q190 250 170 400 Z" fill="{base}"/>'
-                f'<path d="M190 390 Q175 140 300 98" stroke="{tint(base, 0.2)}" stroke-width="6" fill="none"/>')
+        rim, deep = tint(base, 0.34), shade(base, 0.5)         # a lit rim round the opening, a dark inside and a slumped tip: it reads as cloth over a head, not as long hair
+        return (f'<path d="M170 400 Q150 120 292 70 Q318 52 336 82 Q450 130 430 400 Q410 250 300 214 Q190 250 170 400 Z" fill="{base}"/>'
+                f'<path d="M205 330 Q215 250 300 224 Q385 250 395 330 Q380 262 300 238 Q220 262 205 330 Z" fill="{deep}"/>'
+                f'<path d="M170 400 Q190 250 300 214 Q410 250 430 400" stroke="{rim}" stroke-width="8" fill="none" stroke-linecap="round"/>'
+                f'<path d="M190 390 Q175 140 292 86" stroke="{tint(base, 0.2)}" stroke-width="6" fill="none"/>'
+                f'<path d="M318 70 Q340 78 346 98" stroke="{deep}" stroke-width="6" fill="none" stroke-linecap="round"/>')
     if kind == "hat":                     # a brimmed felt hat
         return (f'<path d="M222 196 Q222 70 300 78 Q378 70 378 196 Z" fill="{base}"/><path d="M262 82 Q300 106 338 82" stroke="{dark}" stroke-width="9" fill="none"/>'
                 f'<path d="M224 166 Q300 188 376 166 L378 198 Q300 218 222 198 Z" fill="{dark}"/><ellipse cx="300" cy="202" rx="152" ry="26" fill="{base}"/>'

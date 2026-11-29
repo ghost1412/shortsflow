@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a hood now has a lit rim round the face and a slumped tip, so a hooded man no longer reads as a woman with long hair; a card whose symbol does not fit its title and for which no drawing could be made gives the screen back to the speaker instead of showing a wrong symbol.
+
 - Story look: a title card whose built-in symbol says nothing about its title (a treasure chest on "Phone Numbers") now shows a drawing of what the title names, drawn like any other missing object.
 
 - Story look: `--case story_review=off` skips the second look at the plan. With only the model on this PC it asks dozens of questions and can take many minutes; the plan is then used as the model made it.
