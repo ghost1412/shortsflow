@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts: with `--tighten_mode speed` the clip's .srt now uses the retimed words (the ones heard, at the times heard), as for a clip cut by `--tighten`; before, it used whole segment text at unmapped times.
+
 - Shorts: a clip whose first sentence points at something said before it ("It was ...", "They've ...") starts one sentence earlier when that sentence is close, is not a weak opening and the clip stays within its asked length; the pronoun list is shared with the cold open.
 
 - Highlights: two chapters never get the same title; the later one gets its own keywords, else a number.

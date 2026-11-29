@@ -129,6 +129,21 @@ def _save_tight(segment, transcript):
         print(f"[Warning] Could not note the tightened transcript of {segment}: {e}")
 
 
+def _note_speed_transcript(segment, transcript, folder, index):
+    """Writes the retimed transcript of a clip whose silences were sped up (times from the clip's start, after the speed-up) and notes it for `segment`, so the clip's .srt
+    uses the words that are heard and when, as for a clip cut by --tighten. Returns the file ('' when it could not be written)."""
+    try:
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"speed_{index}_transcript.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(transcript, f)
+    except OSError as e:
+        print(f"[Warning] Could not note the retimed transcript of clip {index + 1}: {e}")
+        return ""
+    _save_tight(segment, path)
+    return path
+
+
 def load_tight(segment):
     """Path of the retimed transcript of a segment that --tighten cut in this run, None when it was not cut."""
     try:
@@ -3333,6 +3348,7 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
                         # the sped-up silences made the clip shorter: move every caption word to where it now is
                         cap_data, retimed_end = retime_transcript(cap_data, cap_start, cap_end, speed_plan)
                         cap_start, cap_end = 0.0, retimed_end + 0.01
+                        _note_speed_transcript(task_path, cap_data, os.path.join(output_dir, "temp_segments"), i)      # the .srt of this clip reads the retimed words too
             
             sub = sub.with_position("center")
             loop_clips.append(sub)

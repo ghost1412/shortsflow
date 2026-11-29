@@ -45,3 +45,13 @@ def test_the_tightened_transcript_is_found_only_for_a_segment_cut_in_this_run(tm
     video_gen._save_tight(segment, "")                       # the next cut of this segment was not tightened
     assert video_gen.load_tight(segment) is None
     assert video_gen.load_tight(str(tmp_path / "seg_9.mp4")) is None
+
+
+def test_a_speed_tightened_clip_notes_its_retimed_transcript(tmp_path):
+    from engine import video_gen as vg
+    seg = str(tmp_path / "seg_1.mp4")
+    transcript = {"segments": [{"start": 0.0, "end": 1.0, "text": "hello there", "words": [{"word": "hello", "start": 0.0, "end": 0.5}, {"word": "there", "start": 0.5, "end": 1.0}]}]}
+    path = vg._note_speed_transcript(seg, transcript, str(tmp_path / "temp"), 0)
+    assert path and vg.load_tight(seg) == path
+    import json
+    assert json.load(open(path, encoding="utf-8")) == transcript
