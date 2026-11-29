@@ -165,3 +165,19 @@ def test_a_dropped_card_gives_the_screen_to_the_face_before_it_not_to_one_named_
     assert sr._nearest_face(plan, 1, 0)["character"] == "Elon Musk"                # the earlier section's face, not Jack who is only named in sentence 4
     plan2 = {"characters": {}, "sections": [{"beats": [card, face("Jack Dorsey", 4)]}]}
     assert sr._nearest_face(plan2, 0, 0)["character"] == "Jack Dorsey"             # nobody before: the one after
+
+
+def test_a_dropped_card_does_not_bring_back_the_face_the_last_section_ended_on():
+    from engine import story_review as sr
+    face = lambda n, s: {"sentence": s, "character": n, "name": n, "role": "", "mood": "", "emblem": "", "big": "", "label": ""}
+    card = lambda s: {"sentence": s, "character": None, "name": "Double Bitcoin", "role": "", "mood": "", "emblem": "box", "big": "", "label": ""}
+    plan = {"characters": {}, "sections": [{"beats": [face("Elon Musk", 1)]}, {"beats": [card(1), face("Jack Dorsey", 4)]}]}
+    sr.drop_unrelated_symbols(plan, {})
+    first = plan["sections"][1]["beats"][0]
+    assert first["character"] is None and first["emblem"] == "" and first["name"] == "Double Bitcoin"        # Musk just left the screen
+    other = {"characters": {}, "sections": [{"beats": [face("Elon Musk", 1)]}, {"beats": [face("Employee", 1), card(2)]}]}
+    sr.drop_unrelated_symbols(other, {})
+    assert other["sections"][1]["beats"][1]["character"] == "Employee"                                      # the speaker before it in its section keeps the screen
+    far = {"characters": {}, "sections": [{"beats": [face("Employee", 1)]}, {"beats": [face("Elon Musk", 1)]}, {"beats": [card(1)]}]}
+    sr.drop_unrelated_symbols(far, {})
+    assert far["sections"][2]["beats"][0]["character"] == "Elon Musk" or far["sections"][2]["beats"][0]["character"] is None

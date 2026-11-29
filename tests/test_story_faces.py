@@ -6,10 +6,12 @@ def beat(sentence, character=None, name="", emblem=""):
     return {"sentence": sentence, "character": character, "name": name or character or "", "role": "", "mood": "", "emblem": emblem, "big": "", "label": ""}
 
 
-def test_a_card_at_the_start_of_a_section_takes_the_last_character_of_the_section_before():
+def test_a_card_at_the_start_of_a_section_does_not_bring_back_the_face_the_section_before_ended_on():
+    # (it used to take that face; the owner saw the same person appear twice in a row)
     plan = {"characters": {"Jack": {}}, "sections": [{"beats": [beat(1, "Jack")]}, {"beats": [beat(1, name="House", emblem="crown"), beat(2, name="Wife")]}]}
     sr.drop_unrelated_symbols(plan, {})
-    assert [b["character"] for b in plan["sections"][1]["beats"]][0] == "Jack" and plan["sections"][1]["beats"][0]["sentence"] == 1
+    first = plan["sections"][1]["beats"][0]
+    assert first["character"] is None and first["emblem"] == "" and first["sentence"] == 1 and first["name"] == "House"
 
 
 def test_with_nobody_before_it_the_next_character_is_used():

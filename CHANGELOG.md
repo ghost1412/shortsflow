@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a dropped card at the start of a section no longer brings back the face the section before ended on (the same person appeared twice in a row); the card keeps its title alone instead.
+
 - Story look: the plan prompt asks for people the narration names only by their part (the attacker, the employee) as people, shown on the beats where they act, so a story is not all cards.
 
 - Story look: when a card is dropped, the screen goes to the face before it, then the last face of an earlier section, and only then to one that comes later; before, a person named only in a section's last sentence (Jack Dorsey) stood on the screen for the whole section.

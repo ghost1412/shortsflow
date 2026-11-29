@@ -237,6 +237,9 @@ def _remove(plan, item):
     beats = plan["sections"][item["section"]]["beats"]
     i = beats.index(beat)
     face = _nearest_face(plan, item["section"], i)
+    si = item["section"]
+    if face and si > 0 and not any(x.get("character") for x in beats[:i]) and plan["sections"][si - 1]["beats"]             and plan["sections"][si - 1]["beats"][-1].get("character") == face.get("character"):
+        face = None                                                  # the face the last section ended on would appear again at once: the card keeps its title alone instead
     if face:
         beats[i] = dict(face, sentence=beat["sentence"], asides=[])
         beats[i].pop("asides")
