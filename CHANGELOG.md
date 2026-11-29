@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Speaker switching: a missing decision (a missed face, a quiet frame) no longer restarts the count toward a camera switch. On the two saved test clips: wrong-person time 2.5+2.2 s -> 2.5+0.9 s (0 s + 0.9 s with the turn rule), right-person time 11.0+14.2 s -> 10.6+13.6 s (the price: a little less close-up time, a little more wide shot).
+
 - Highlights: the keyword fallback for a chapter title (used when the model fails) skips adverbs and a few filler verbs ("How, Gets, Sometimes" became "Share, ..."), and counts a word less when it fills every other chapter too.
 
 - Shorts: a line of trailing-off fragments ("... Wikimedia platforms... ...what's next...") counts as a weak opening, so a clip is moved off it; the picker benchmark is unchanged.

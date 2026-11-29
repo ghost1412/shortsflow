@@ -25,7 +25,7 @@ def test_the_saved_interview_clip_shows_the_known_fault_and_the_turn_rule_remove
     data = json.load(open(DATA, encoding="utf-8"))
     truth = [tuple(x) for x in data["truth"]]
     before = sb.shots_of(data, turns=False)
-    assert [(s["target"], round(s["start"], 1)) for s in before][:4] == [("R", 0.0), ("split", 8.8), ("R", 11.6), ("L", 14.1)]
+    assert [(s["target"], round(s["start"], 1)) for s in before][:4] == [("R", 0.0), ("split", 8.0), ("R", 11.6), ("L", 14.1)]
     got = sb.score(before, truth, data["length"])
     assert 2.0 <= got["wrong"] <= 3.0 and got["right_pct"] >= 45
     after = sb.score(sb.shots_of(data, turns=True), truth, data["length"])
@@ -61,3 +61,11 @@ def test_the_turn_rule_does_no_harm_on_the_second_saved_clip():
     after = sb.score(sb.shots_of(data, turns=True), truth, data["length"])
     assert after["wrong"] <= before["wrong"] and after["right"] >= before["right"] - 0.3
     assert before["right_pct"] >= 80
+
+
+def test_a_missing_decision_does_not_restart_the_count_toward_a_switch():
+    from engine import speaker_focus as sf
+    times = [0.25 * i for i in range(16)]
+    decisions = ["R"] * 3 + ["split", None, "split", None, "split", "split", None, "split", "split", "split", "split", "split", "split"]
+    shots = sf.shots_from_decisions(times, decisions, 4.0, min_dwell=0.5, switch_persist=0.5, split_persist=1.0)
+    assert [s["target"] for s in shots] == ["R", "split"]                          # the gaps (None) no longer reset the count; before, it never reached the split

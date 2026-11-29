@@ -387,7 +387,9 @@ def shots_from_decisions(times, decisions, duration, min_dwell=MIN_DWELL, switch
     candidate, candidate_since = None, None
     for t, d in zip(times, decisions):
         current = shots[-1]
-        if d is None or d == current["target"]:
+        if d is None:
+            continue                                      # no opinion (a missed face, a quiet frame): the count toward a switch goes on
+        if d == current["target"]:
             candidate = None
             continue
         if d != candidate:
