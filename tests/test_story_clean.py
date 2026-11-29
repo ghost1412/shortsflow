@@ -38,3 +38,10 @@ def test_a_sentence_about_other_versions_or_the_protagonist_is_removed():
     from engine import case_study as cs
     out = cs.story_clean("The stepmother keeps her in the kitchen. In other versions, she is driven from home. The protagonist is a young girl.")
     assert out == "The stepmother keeps her in the kitchen."
+
+
+def test_a_sentence_that_says_she_will_be_blessed_is_cut_before_the_last_section():
+    from engine import case_study as cs
+    text = "A girl lives in the kitchen of her stepmother. But then, she is suddenly blessed with remarkable fortune."
+    assert cs.story_clean(text, final=False) == "A girl lives in the kitchen of her stepmother."
+    assert cs.story_clean(text, final=True) == text

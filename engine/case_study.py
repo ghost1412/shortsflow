@@ -809,7 +809,7 @@ ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:i
 
 
 LITTLE_DOES = re.compile(r",?\s*(?:\b(?:however|but|and|yet|still|though)\b,?)?\s*little does \w+ know\b[^.!?]*", re.I)
-FORESHADOW = re.compile(r"\b(?:will|would) (?:eventually|later|soon|one day|someday)\b|\bin the end\b|\bultimately\b|\beventually\b|\bhappily ever after\b|\bas we will see\b", re.I)
+FORESHADOW = re.compile(r"\b(?:will|would) (?:eventually|later|soon|one day|someday)\b|\bin the end\b|\bultimately\b|\beventually\b|\bhappily ever after\b|\bas we will see\b|\bsuddenly (?:blessed|rewarded|fortunate)\b|\bremarkable fortune\b", re.I)
 
 
 def story_clean(narration, final=True):
