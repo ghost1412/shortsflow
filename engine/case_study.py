@@ -774,6 +774,9 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
             sections[-1]["diagram"] = diagram
     if not sections:
         raise ValueError("Nothing usable was left in the script" + (" after the unsupported claims were removed." if dropped else "."))
+    if any(s.get("scene") == "story" for s in template):         # again, now that the source check and the refill (which asks the model for more sentences) are done
+        for i, sec in enumerate(sections):
+            sec["narration"] = story_clean(sec["narration"], final=(i == len(sections) - 1))
     hook = make_hook(data.get("hook"), sections, source_text if sources else None, ask)
     for sec in sections:
         if self_answers(sec["narration"]):
@@ -785,7 +788,7 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
 ABOUT_THE_TALE = re.compile(r"\b(?:morals?|fables?|lessons?|teaches us|this (?:is )?(?:the )?(?:story|tale)|folk ?tales?|fairy ?tales?|versions? of|retellings?)\b", re.I)
 
 
-LITTLE_DOES = re.compile(r",?\s*(?:but|and|yet)?\s*little does \w+ know\b[^.!?]*", re.I)
+LITTLE_DOES = re.compile(r",?\s*(?:\b(?:however|but|and|yet|still|though)\b,?)?\s*little does \w+ know\b[^.!?]*", re.I)
 FORESHADOW = re.compile(r"\b(?:will|would) (?:eventually|later|soon|one day|someday)\b|\bin the end\b|\bultimately\b|\beventually\b|\bhappily ever after\b|\bas we will see\b", re.I)
 
 
@@ -800,6 +803,7 @@ def story_clean(narration, final=True):
     if not final:
         text = LITTLE_DOES.sub("", text).strip()
         text = re.sub(r"\s+([.!?])", r"\1", text)
+        text = re.sub(r"([.!?])(?:\s*[.!?])+", r"\1", text)             # a sentence that was only the clause leaves a stray full stop behind
         if text and not re.search(r"[.!?]$", text):
             text += "."
     parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if s]
@@ -836,6 +840,9 @@ def check_hook(text, source_text=None):
         return "", "the model gave none"
     if len(hook.split()) > HOOK_WORDS:
         return "", f"it is {len(hook.split())} words (at most {HOOK_WORDS})"
+    probe = re.sub(r"\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|etc|No)\.|\b[A-Z]\.|\b(?:e\.g|i\.e|U\.S|U\.K)\.", "", hook)       # an abbreviation or an initial does not end a sentence
+    if re.search(r"[.!?][\"')\]]?\s+[A-Zऀ-ॿ]", probe):
+        return "", "it is more than one sentence (a hook is one line)"
     bad = unsupported(hook, source_text) if source_text else []
     if bad:
         return "", "it holds " + ", ".join(bad[:3]) + ", which the sources do not"

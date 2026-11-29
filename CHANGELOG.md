@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story scripts: the cleanup runs again after the source check and the refill (the refill asked the model for more sentences and brought foreshadowing back), a connective before 'little does he know' goes with it, and a hook of more than one sentence is refused (one line; abbreviations and initials do not count as a sentence end).
+
 - Clip report: when the ranking model's 'reason' is really a complaint ("Needs an extension to fully capture the idea"), the report no longer shows it as why the clip was picked; it becomes a "Worth a look" note with the way to fix it (move the end later or the start earlier).
 
 - Clip tags: tags that only name the format of a clip (podcast clip, interview extract, talk excerpt) and duplicates are dropped; a small model padded its tag list with them.

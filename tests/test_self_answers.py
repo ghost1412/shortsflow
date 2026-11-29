@@ -22,3 +22,10 @@ def test_the_prompts_forbid_it_and_no_longer_ask_for_it():
     assert "never ask a question and then answer it yourself" in story and "a question the next sentences answer" not in story
     prompt = study.build_prompt("x", study.preset("explainer") if hasattr(study, "preset") else [{"id": "a", "title": "A", "question": "q?", "scene": "checklist"}], [])
     assert "never ask a question and then answer it yourself" in prompt and "quick question and answer it" not in prompt
+
+
+def test_a_hook_is_one_sentence_but_an_abbreviation_does_not_make_two():
+    assert study.check_hook("Who will win the race? The fast hare or the slow tortoise?")[0] == ""
+    assert "one sentence" in study.check_hook("A boy cried wolf. Nobody came.")[1]
+    for ok in ("Can you spin straw into gold?", "Dr. Smith found a cure for it.", "J. R. R. Tolkien wrote it first.", "In 2023, three million heat pumps were sold."):
+        assert study.check_hook(ok)[0] == ok
