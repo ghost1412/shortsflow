@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Clip tags: tags that only name the format of a clip (podcast clip, interview extract, talk excerpt) and duplicates are dropped; a small model padded its tag list with them.
+
 - Highlights chapter titles on a small model: a title the grounding check refuses is asked for again for that chapter alone (not for all chapters at once, which a small model could not answer, leaving keyword junk like 'Discadema, Being, Maladies'), and more filler words are kept out of the keyword fallback.
 
 - Story scripts: before the last section, foreshadowing that tells the ending early is cut (the clause 'but little does she know ...', and sentences with 'will eventually', 'in the end', 'happily ever after').

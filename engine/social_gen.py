@@ -168,6 +168,25 @@ def fallback_title(hook, text, limit=70):
     return title[0].upper() + title[1:]
 
 
+FORMAT_WORDS = frozenset("podcast interview talk clip clips excerpt extract video videos short shorts highlight highlights moment moments snippet segment episode".split())
+
+
+def clean_tags(tags):
+    """The tags without padding a small model adds to reach its count: a tag made only of format words ("podcast clip", "interview extract", "talk excerpt") says
+    nothing about what is said. Duplicates (ignoring case) go too; the order is kept."""
+    out, seen = [], set()
+    for tag in tags if isinstance(tags, list) else []:
+        if not isinstance(tag, str):
+            continue
+        words = re.findall(r"[a-z]+", tag.lower())
+        key = " ".join(words)
+        if not words or all(w in FORMAT_WORDS for w in words) or key in seen:
+            continue
+        seen.add(key)
+        out.append(tag)
+    return out
+
+
 def _fallback_clip_metadata(text, hook):
     said = clean_spoken(text)
     if len(said) > 200:
@@ -270,6 +289,7 @@ def generate_clip_metadata(transcript_text, hook=None, user_context=None, ask=No
             parsed["title"] = str(parsed["title"])[:95]
             parsed.setdefault("description", "")
             parsed.setdefault("tags", [])
+            parsed["tags"] = clean_tags(parsed["tags"])
             parsed = ground_clip_metadata(parsed, text, hook, user_context, ask=lambda p: ask(p, temperature=0.2, max_tokens=500, timeout=30))
             # alternative titles: only the ones whose numbers and names the clip actually says
             parsed["title_variants"] = title_variants.parse_variants(parsed.get("title_variants"), text, parsed["title"], hook)
