@@ -44,3 +44,12 @@ def test_a_model_that_failed_twice_in_a_row_is_not_asked_again_in_the_run(monkey
     assert so.patiently(lambda: "ok", "another model") == "ok"                                              # another kind of model is still asked
     so.forget_failures()
     assert so.patiently(lambda: "ok", "cloud image model") == "ok"
+
+
+def test_a_saved_drawing_is_found_by_the_words_of_a_longer_saved_name(tmp_path):
+    for n in ("fake_company_vpn", "real_company_vpn", "key"):
+        (tmp_path / f"{n}.svg").write_text("<svg/>")
+    assert so.load("Fake VPN", str(tmp_path)).endswith("fake_company_vpn.svg")
+    assert so.load("company vpn", str(tmp_path)).endswith("fake_company_vpn.svg")      # the shortest, then alphabetical
+    assert so.load("vpn", str(tmp_path)) is None                                       # one word: only an exact name
+    assert so.load("agent tool", str(tmp_path)) is None

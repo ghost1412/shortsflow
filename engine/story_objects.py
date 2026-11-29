@@ -97,8 +97,21 @@ def svg_doc(markup):
 
 
 def load(name, directory=None):
-    path = os.path.join(directory or library_dir(), f"{slug(name)}.svg")
-    return path if os.path.isfile(path) else None
+    """The saved drawing of `name`: its own file, else (for a name of two words or more) the shortest saved drawing whose name holds all its words ("fake vpn" finds
+    "fake_company_vpn"), since the planner and the drawer rarely spell a thing the same way."""
+    folder = directory or library_dir()
+    path = os.path.join(folder, f"{slug(name)}.svg")
+    if os.path.isfile(path):
+        return path
+    words = [w for w in slug(name).split("_") if w]
+    if len(words) < 2:
+        return None
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return None
+    held = sorted((f for f in names if f.endswith(".svg") and set(words) <= set(f[:-4].split("_"))), key=lambda f: (len(f), f))
+    return os.path.join(folder, held[0]) if held else None
 
 
 def _write(folder, name, text):

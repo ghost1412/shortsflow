@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a saved object drawing is also found when a card's name (two words or more) is held by a saved drawing's longer name ("Fake VPN" finds "fake company VPN"), so a drawing made for a thing is not missed over its spelling.
+
 - Case video: a caption chunk no longer ends on a word that leans on the next one ("the", "to", "from", "and"); on the Twitter story's narration that cut such endings from 8 of 58 captions to 3 (the rest are the narrator's own pauses).
 
 - Story look: a sentence holding a clock time ("8 PM UTC", "20:17") is cut from a told story's narration, since the narrator would read it out like a report; a narration with nothing else is kept as it was.
