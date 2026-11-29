@@ -127,3 +127,14 @@ def test_a_character_named_before_the_one_on_screen_still_takes_the_sentence():
     assert sr._put_on_screen(p, {"section": 0, "sentence": 2, "count": 2, "said": said}, "Wolf") is True
     assert [b["character"] for b in p["sections"][0]["beats"]] == ["Boy", "Wolf"]
     assert sr._first_at("Shepherd boy", "A shepherd boy played.") == 2 and sr._first_at("Wolf", "no one here") is None
+
+
+def test_a_card_whose_symbol_does_not_fit_its_title_shows_the_drawing_of_what_it_names():
+    from engine import case_story as cs
+    beat = {"sentence": 1, "character": None, "name": "Phone Numbers", "role": "", "mood": "", "emblem": "box", "big": "", "label": ""}
+    fits = {"sentence": 2, "character": None, "name": "Treasure Chest", "role": "", "mood": "", "emblem": "box", "big": "", "label": ""}
+    plan = {"sections": [{"beats": [beat, fits], "props": []}]}
+    assert cs.misfit_cards(plan) == ["phone numbers"]
+    assert "phone numbers" in cs.wanted_drawings(plan, {})
+    cs.use_drawings_for_misfits(plan, {"phone numbers": "x.svg", "treasure chest": "y.svg"})
+    assert beat["emblem"] == "custom:phone numbers" and fits["emblem"] == "box"

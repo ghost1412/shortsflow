@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: a title card whose built-in symbol says nothing about its title (a treasure chest on "Phone Numbers") now shows a drawing of what the title names, drawn like any other missing object.
+
 - Story look: `--case story_review=off` skips the second look at the plan. With only the model on this PC it asks dozens of questions and can take many minutes; the plan is then used as the model made it.
 
 - Story look: when the sources report a real event (a hack, a trial), the script prompt asks for it to be told as it happened to one person or small group, in order, without dates, clock times or exact counts read out.

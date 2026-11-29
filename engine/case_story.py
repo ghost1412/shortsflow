@@ -357,10 +357,34 @@ def free_slot(row, count, k):
     return before, here
 
 
+def misfit_cards(plan_):
+    """The titles of cards whose built-in symbol says nothing about the title (a treasure chest on "Phone Numbers"): the card is better drawn for what it names."""
+    from engine.story_review import _fits_symbol
+    out = []
+    for row in plan_["sections"]:
+        for b in row["beats"]:
+            emblem, name = b.get("emblem"), str(b.get("name") or "").strip()
+            if emblem and not str(emblem).startswith("custom:") and name and not b.get("character") and not _fits_symbol(emblem, name):
+                out.append(name.lower())
+    return list(dict.fromkeys(out))
+
+
 def wanted_drawings(plan_, script):
-    """The names of the things worth drawing: asked for by a section and not in the kit. Each can be shown, beside the speaker if no card fits."""
+    """The names of the things worth drawing: asked for by a section and not in the kit, then the titles of cards whose symbol does not fit them. Each can be shown,
+    beside the speaker if no card fits."""
     names = [o["object"] for row in plan_["sections"] for o in row.get("props", []) if not kit_emblem(o["object"])]
+    names += [n for n in misfit_cards(plan_) if not kit_emblem(n)]
     return list(dict.fromkeys(names))[:MAX_DRAWINGS]
+
+
+def use_drawings_for_misfits(plan_, drawn):
+    """A card whose built-in symbol does not fit its title shows the drawing of what the title names, when there is one."""
+    for row in plan_["sections"]:
+        for b in row["beats"]:
+            name = str(b.get("name") or "").strip().lower()
+            if name in drawn and b.get("emblem") and not str(b["emblem"]).startswith("custom:") and name in misfit_cards({"sections": [{"beats": [b]}]}):
+                b["emblem"] = "custom:" + name
+    return plan_
 
 
 MAX_ASIDES = 2                # things shown beside the speaker in one section
@@ -722,6 +746,7 @@ def attach(script, session_dir, aspect, ask, words, timing, vision=None, render=
     setting = plan_.get("setting") or str(script.get("title", ""))
     objects = story_objects.make(wanted, ask, folder, vision=vision, render=render, setting=setting) if wanted else {}
     drawn = {name: got["path"] for name, got in objects.items() if got["path"]}
+    use_drawings_for_misfits(plan_, drawn)
     add_object_cards(plan_, script, drawn)
     add_asides(plan_, script, drawn)
     review, plan_ = reviewed(plan_, script, ask, session_dir, folder, drawn, vision, render)
