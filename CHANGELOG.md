@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts: a caption line no longer ends on a word that leans on the next one ("the", "to", "from", "and"): on the four test transcripts that cut such line endings from about 25% of lines to about 5% (KARAOKE, NEON, BAR, MARKER, SIMPLE, TYPEWRITER styles; not yet seen in a render).
+
 - Shorts/Highlights: the cold open no longer leads with a sentence that opens on a connective ("And then after that ..."); `scripts/reel_bench.py` now also prints whether `--cold_open` would find a clean teaser on each reel and which sentence it would use.
 
 - Shorts: with `--tighten_mode speed` the clip's .srt now uses the retimed words (the ones heard, at the times heard), as for a clip cut by `--tighten`; before, it used whole segment text at unmapped times.
