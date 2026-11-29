@@ -332,6 +332,14 @@ def review_pictures(plan, script, ask, folder, drawn, vision, render, report):
 
 # ---------------------------------------------------------------- 3. what is missing
 
+def _first_at(name, text):
+    """Where in `text` a character is first named (the place of the first word of the name that occurs), None when none does."""
+    low = text.lower()
+    found = [m.start() for w in re.findall(r"[^\W\d_]+", name.lower()) if len(w) >= 3 and w not in ("the", "and", "king", "queen")
+             for m in [re.search(rf"\b{re.escape(w[:max(3, len(w) - 1)])}", low)] if m]
+    return min(found) if found else None
+
+
 def _put_on_screen(plan, item, name):
     """Gives the sentence that names a person or creature their face; the face before comes back on the next sentence. False when that sentence shows something else."""
     from engine import case_story
@@ -344,6 +352,11 @@ def _put_on_screen(plan, item, name):
     shown = here.get("character") if here else None
     if shown and shown != name and sum(b.get("character") == shown for s in plan["sections"] for b in s["beats"]) < 2:
         return False                                        # it is the only time that one is seen
+    said = str(item.get("said") or "")
+    if shown and shown != name and said and all(story_art.is_beast(plan["characters"].get(n) or {}) for n in (shown, name)):
+        there, mine = _first_at(shown, said), _first_at(name, said)
+        if there is not None and (mine is None or there < mine):
+            return False                                    # two creatures in one sentence: the one named first stays ("The wolf ate the sheep" shows the wolf, not the sheep)
     before = at[max(n for n in at if n <= k)]
     new = {"sentence": k, "character": name, "name": case_story._clip(name, case_story.MAX_NAME), "role": "", "mood": "", "emblem": "", "big": "", "label": ""}
     if here and here.get("asides"):
@@ -425,6 +438,7 @@ def review_coverage(plan, script, ask, folder, drawn, vision, render, report):
     specs = _describe_people(unknown, script, ask) if unknown else {}
     for item in missing:
         name, sentence = item["name"], sents[item["section"]][item["sentence"] - 1]
+        item["said"] = sentence                                  # _put_on_screen leaves a character the sentence names first where it is
         why = ""
         if item["kind"] == "person":
             spec = plan["characters"].get(name) or next((s for n, s in specs.items() if _same(n, name)), None)
@@ -620,7 +634,7 @@ def show_again(plan, script, report):
                 continue
             named = [j for j, s in enumerate(sents[si], 1) if _present(name, s)]
             k = next((j for j in named if _present(name, " ".join(sents[si][j - 1].split()[:4]))), named[0] if named else None)
-            if k and len(again) < MAX_AGAIN and _put_on_screen(plan, {"section": si, "sentence": k, "count": len(sents[si])}, name):
+            if k and len(again) < MAX_AGAIN and _put_on_screen(plan, {"section": si, "sentence": k, "count": len(sents[si]), "said": sents[si][k - 1]}, name):
                 again.append({"name": name, "section": si + 1, "sentence": k})
 
 

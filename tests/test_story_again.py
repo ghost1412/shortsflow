@@ -109,3 +109,21 @@ def test_a_creature_named_once_or_already_in_the_cast_is_not_added():
     sr.add_named_creatures(p, script, report)
     assert "Dog" in p["characters"] and "Bird" not in p["characters"]                         # the bird is named once; the dog was already there
     assert [r["name"] for r in report["named_creatures"]] == ["Wolf"] and len(p["characters"]) == 3
+
+
+def test_the_character_a_sentence_names_first_stays_on_screen_when_another_is_named_later_in_it():
+    # "The wolf ate the sheep": the sheep was taking over the wolf's beat (the cloud-planned wolf story lost its wolf this way)
+    script = {"sections": [{"narration": "The boy cried. The wolf easily killed and ate the sheep."}]}
+    p = {"characters": {"Boy": {"figure": "child"}, "Wolf": {"creature": "x.svg"}, "Sheep": {"creature": "y.svg"}},
+         "sections": [{"beats": [beat(1, "Boy"), beat(2, "Wolf")], "props": []}]}
+    sr.show_again(p, script, {})
+    assert [b["character"] for b in p["sections"][0]["beats"]] == ["Boy", "Wolf"]
+    assert sr._put_on_screen(p, {"section": 0, "sentence": 2, "count": 2, "said": "The wolf easily killed and ate the sheep."}, "Sheep") is False
+
+
+def test_a_character_named_before_the_one_on_screen_still_takes_the_sentence():
+    p = {"characters": {"Boy": {}, "Wolf": {"creature": "x.svg"}}, "sections": [{"beats": [beat(1, "Boy"), beat(2, "Boy")], "props": []}]}      # a creature replaces a person
+    said = "The real wolf appeared and the boy cried."
+    assert sr._put_on_screen(p, {"section": 0, "sentence": 2, "count": 2, "said": said}, "Wolf") is True
+    assert [b["character"] for b in p["sections"][0]["beats"]] == ["Boy", "Wolf"]
+    assert sr._first_at("Shepherd boy", "A shepherd boy played.") == 2 and sr._first_at("Wolf", "no one here") is None
