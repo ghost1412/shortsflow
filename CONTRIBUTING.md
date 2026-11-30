@@ -21,6 +21,16 @@ Have an idea for a new Video Mode, a new Caption Style, or an LLM integration? W
 - Add a gold clip: a public video, its transcript and the moments you would pick (see `docs/gold/` and `scripts/picker_bench.py`). Hand-labelled sets are what the benchmark needs most.
 - Add a saved two-person speaker window for `scripts/speaker_bench.py` (numbers only, no video in the repo).
 
+### Check a change against the offline benches
+From a git checkout, with no render and no AI key:
+```
+python scripts/picker_bench.py     # moment picking: recall, precision, trailing-off clip ends
+python scripts/reel_bench.py       # highlights reel: openings, ends, pauses, chapter titles
+python scripts/speaker_bench.py replay tests/data/speaker_leonelli_clip1.json tests/data/speaker_leonelli_clip2.json
+python -m pytest tests/test_bench_floor.py
+```
+The last one fails when a number drops below today's. [More on the numbers](docs/BENCHMARKS.md).
+
 ### 3. Submitting Pull Requests (PRs)
 1. **Fork the repo** and create your branch from `develop`.
 2. **If you've added code** that should be tested, add tests.
