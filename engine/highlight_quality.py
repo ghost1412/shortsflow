@@ -15,7 +15,7 @@ SENTENCE_END = re.compile(r"[.!?…。！？।]+[\"')\]」』]*$")
 NOT_END = {"mr.", "mrs.", "ms.", "dr.", "prof.", "sr.", "jr.", "st.", "vs.", "etc.", "e.g.", "i.e.", "u.s."}
 FILLER_WORDS = {"so", "um", "uh", "er", "erm", "hmm", "well", "okay", "ok", "like", "and", "but", "yeah", "right", "alright",
                 "now", "then", "anyway", "you", "know", "basically", "actually", "i", "mean",
-                "great", "thanks", "thank", "all", "sure", "cool", "hi", "hello", "welcome", "everyone"}      # greetings and thanks: "Great. Thanks. All right." is chat, not a first line
+                "great", "thanks", "thank", "all", "sure", "cool", "hi", "hello", "welcome", "everyone", "yes", "yep", "no", "nope"}      # greetings and thanks: "Great. Thanks. All right." is chat, not a first line
 PAUSE_SPLIT = 0.9          # a silence this long between two words also separates sentences (Whisper often omits punctuation)
 LONG_PAUSE = 2.5           # where the transcript IS punctuated, a shorter silence inside a sentence is only the speaker taking a breath
 MAX_JOINED = 20.0          # ... but a "sentence" is not carried over a pause past this many seconds

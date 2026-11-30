@@ -74,3 +74,10 @@ def test_a_stretch_of_trailing_off_fragments_is_never_a_moment():
     bad = {"start": 100.0, "end": 130.0, "text": frag, "norm_score": 0.99, "norm_audio": 0.99}
     picks = analysis.signal_picks([solid(0, 30), solid(40, 70), solid(200, 230), bad], "shorts", 2, 30.0, 15)
     assert all(not (p["start"] >= 100 and p["start"] < 130) for p in picks)
+
+
+def test_a_clip_does_not_open_on_a_lone_yes_or_no():
+    from engine import highlight_quality as hq
+    spans = [(0.0, 0.6, "Yes."), (1.0, 4.0, "And some of the things we do up here are very hard."), (4.5, 12.0, "The station is a laboratory in orbit around the Earth.")]
+    out = hq.snap_clip({"start": 0.0, "end": 14.0}, spans)
+    assert out["start"] >= 4.5                                      # "Yes." goes, then "And some of ..." (a connective) goes too
