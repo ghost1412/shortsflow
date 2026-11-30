@@ -102,6 +102,16 @@ def teaser(moments, transcript):
     return hook["text"] if hook else None
 
 
+def chapter_titles(moments, transcript):
+    """The chapter titles the reel gets when no model answers (the keyword fallback), and how many are repeated or a single word."""
+    from engine import chapters as ch
+    ms = sorted(moments, key=lambda h: float(h["start"]))
+    chs = ch.title_chapters(ch.build_chapters(ms), ms, transcript.get("segments", []), ask=lambda p: "")
+    titles = [c["title"] for c in chs]
+    low = [t.strip().lower() for t in titles]
+    return titles, sum(1 for t in low if low.count(t) > 1 or len(t.split()) < 2)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.path.join(ROOT, "docs", "gold", "transcripts"))
@@ -117,6 +127,8 @@ def main():
         line = teaser(hl, tr)
         m["teaser"] = bool(line)
         print(os.path.basename(path)[:-5].ljust(16), json.dumps(m), "| teaser:", (line or "none")[:70])
+        titles, bad = chapter_titles(hl, tr)
+        print(" " * 16, "chapters (no model):", " | ".join(titles), "| repeated or one-word:", bad)
 
 
 if __name__ == "__main__":

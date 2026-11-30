@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Highlights: `scripts/reel_bench.py` prints the chapter titles the reel gets without a model and counts repeated or one-word ones; the keyword fallback skips a few more filler words (makes, write, getting, any, create, yep).
 - `shortsflow doctor` now ends with the next step ("run `shortsflow webui` and press Try a 2-minute sample") when everything is ready.
 - Shorts: a caption line now ends where a sentence ends (a line used to run on into the next sentence: "that is it. So next"), when it already holds two words.
 - Shorts: when the interviewer asks a question and the other person is heard answering, the answer now goes to the other person (it used to go to a wide shot of both); on the saved interview clip the right person is on screen 61% of the talk (was 51%), wrong 0.
