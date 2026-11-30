@@ -4,6 +4,16 @@ Post from your own accounts. Edit freely - keep the honest tone; HN and Reddit p
 Best timing: Show HN on a weekday morning US Eastern; stay around for the first 2 hours to answer comments.
 Drafts last checked against the code on 2026-11-28. Check them again before posting: the tool changes quickly.
 
+## Release notes draft (everything since 0.9.5)
+
+A short version of the long "Unreleased" part of the changelog, for the release page. Check each line against the changelog before using it. Releasing is your decision.
+
+- **Two-person interviews:** the camera follows who talks; after a question the answer goes to the other person, and the listener is not shown as the speaker.
+- **Cleaner clip openings:** a clip no longer opens on a greeting, a lone yes or no, a pronoun with nothing before it, or a stretch where the transcript is only fragments.
+- **Captions:** a line never ends on the, to, from or and, and a new line starts after a sentence ends.
+- **Highlights video:** unique chapter titles, a safer cold-open teaser (no stutter, no connective), and a stronger bonus for moments that open with a question, a number or a direct address (offline picker recall@8 from 0.30 to 0.36 on the four public videos; the gold moments were labelled by an AI model).
+- **Story look and voice:** fewer repeated names, better cards and drawings, a sentence count that follows the length setting, and a slower-to-natural local voice (pace, variety and speed settings).
+
 ## Before you post (checklist)
 
 - [ ] **The release people will download has the fixes in the changelog's "Unreleased" section.** 0.9.5 does not: among other things, its speaker switching often shows the silent listener
