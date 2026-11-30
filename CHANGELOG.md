@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Highlights picking: the bonus for a window that opens with a question, number or direct address is now 0.3 (it was 0.15 and changed nothing); on the public bench recall@8 goes from 0.30 to 0.36 with no video worse.
 - Story look: the story template's own sentence counts now follow `--case length` (short = 2-3 per section, long = one more) and the answer shape no longer names a second, conflicting count; a short story had run 86-104 s.
 
 - Shorts/Highlights: the cold open no longer leads with a sentence that stutters (a repeated word in its first six words, or halting speech): on the NASA reel "So I'm, I'm floating around here ..." gives way to a clean line.

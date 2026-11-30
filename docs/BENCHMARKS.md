@@ -64,7 +64,7 @@ python scripts/picker_bench.py --suffix _human  # against docs/gold/<name>_human
 
 Transcript-only baseline, no AI key (2026-11-17, model-labelled gold): mean recall 0.12, precision 0.25, recall@8 0.20.
 
-Same benchmark on 2026-11-30 (after the opening rules and the greeting/fragment skips): mean recall 0.21, precision 0.40, recall@8 0.26 (keynote 0.18 / 0.40, NASA interview 0.33 / 0.60, podcast 0.18 / 0.40, slides talk 0.14 / 0.20). The gold sets are still model-labelled, so read this as a regression check, not as a score against people.
+Same benchmark on 2026-11-30 (after the opening rules and the greeting/fragment skips): mean recall 0.21, precision 0.40, recall@8 0.26 (keynote 0.18 / 0.40, NASA interview 0.33 / 0.60, podcast 0.18 / 0.40, slides talk 0.14 / 0.20). The gold sets are still model-labelled, so read this as a regression check, not as a score against people. Raising the opening-cue bonus (question, number, direct address) from 0.15 to 0.3 gave recall 0.23, precision 0.45, recall@8 0.36 (keynote and podcast better, the other two unchanged); 0.15 had no effect at all and 0.6 matched 0.3.
 
 With the opt-in local rerank (`SHORTSFLOW_LOCAL_RERANK=1`, `qwen2.5:7b` on Ollama, 15 candidates, one request, a single run per video): recall 0.12, precision 0.30, recall@8 0.25. The 15 candidates hold 44% of the gold moments (recall@15), so most of what the picker misses it never proposes; a 7B model rates nearly every clip 7 to 9 and does not separate them well. Run to run the ranking varies (the model is not seeded), so treat these as soft.
 

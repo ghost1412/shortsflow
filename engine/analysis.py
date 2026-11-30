@@ -1517,7 +1517,7 @@ _FILLER_WORDS = {"uh", "um", "er", "erm", "uhh", "umm", "hmm", "yeah", "okay", "
 
 BOILERPLATE_PENALTY = 0.35     # per greeting / thanks / sign-off phrase in a window (at most 0.7)
 DISFLUENCY_PENALTY = 0.5    # at most, for a window that is all stutter and half-finished fragments
-HOOK_CUE_BONUS = 0.15      # rank bonus (the signal scores run 0..2) for a window that opens with a question, number or direct address
+HOOK_CUE_BONUS = 0.3       # rank bonus (the signal scores run 0..2) for a window that opens with a question, number or direct address
 
 
 def _mostly_english(text):
