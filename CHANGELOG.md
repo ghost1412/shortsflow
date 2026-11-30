@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- `scripts/story_bench.py` counts the content words a hook shares with the last section (a hook that gives the ending away).
 - `scripts/picker_bench.py` counts picked clips that end on a trailing-off sentence (0 on the public videos); the bench floor test pins it.
 - `scripts/story_bench.py` also counts sentences about the tale itself, foreshadowing before the last section, and a hook that is a question.
 - `scripts/reel_bench.py` counts pauses of 1.5 s or more inside the reel moments (what `--tighten` would cut); the cut threshold is unchanged.
