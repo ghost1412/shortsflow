@@ -6,6 +6,7 @@ Per run: sections, words per section, words that come back too often in one sect
 beats with no character, characters in the plan. Use it before and after a change to the story rules, on runs you already have."""
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,9 @@ def measure(script, plan):
         "words_min": min(words, default=0), "words_max": max(words, default=0),
         "repeats": sum(len(cs.repeated_words(s.get("narration", ""), cs.REPEAT_LIMIT)) for s in secs),
         "role_repeats": sum(1 for s in secs for w, _ in cs.repeated_words(s.get("narration", ""), 2) if w in cs.PERSON_NOUNS),
+        "about_the_tale": sum(1 for s in secs for x in re.split(r"(?<=[.!?])\s+", str(s.get("narration", ""))) if cs.ABOUT_THE_TALE.search(x)),
+        "foreshadowing": sum(1 for s in secs[:-1] for x in re.split(r"(?<=[.!?])\s+", str(s.get("narration", ""))) if cs.FORESHADOW.search(x)),
+        "hook_is_question": str(script.get("hook", "")).strip().endswith("?"),
         "empty_plan_sections": sum(1 for s in plan_secs if not s.get("beats")),
         "beats": len(beats), "beats_without_character": sum(1 for b in beats if not b.get("character") and not b.get("name")),
         "characters": len((plan.get("plan") or plan).get("characters", {})),
