@@ -81,3 +81,18 @@ def test_a_clip_does_not_open_on_a_lone_yes_or_no():
     spans = [(0.0, 0.6, "Yes."), (1.0, 4.0, "And some of the things we do up here are very hard."), (4.5, 12.0, "The station is a laboratory in orbit around the Earth.")]
     out = hq.snap_clip({"start": 0.0, "end": 14.0}, spans)
     assert out["start"] >= 4.5                                      # "Yes." goes, then "And some of ..." (a connective) goes too
+
+
+def test_a_stuttering_sentence_is_not_the_teaser():
+    from engine import cold_open as co
+    assert co._stutters("So I'm, I'm floating around here, zooming around here as if I'm thirty years old")
+    assert not co._stutters("What is the physics of the zero G coffee mug?")
+    def words(text, start):
+        out, t = [], start
+        for w in text.split():
+            out.append({"word": w, "start": round(t, 2), "end": round(t + 0.3, 2)}); t += 0.32
+        return out
+    ws = words("Welcome to the talk today everyone.", 0.0) + words("We will cover three things in this talk.", 3.0) \
+        + words("So I'm, I'm floating around here, zooming around here as if I'm thirty.", 8.0) + words("Nobody expected this to change everything.", 15.0) + words("Thanks for listening.", 21.0)
+    hook = co.pick_hook(ws, 30.0, score_fn=lambda t: 5.0 if t.startswith("So I'm") else 1.0)
+    assert hook and not hook["text"].startswith("So I'm")

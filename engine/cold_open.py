@@ -14,7 +14,7 @@ import os
 import re
 import subprocess
 
-from engine.highlight_quality import POINTS_BACK, _is_leadin, _points_back, sentence_spans, weak_opening
+from engine.highlight_quality import POINTS_BACK, _is_leadin, _points_back, disfluency, sentence_spans, weak_opening
 from engine.topics import clip_counter, cosine
 
 MIN_CLIP = 14.0          # shorter clips are not worth a teaser
@@ -32,6 +32,12 @@ def _default_score(text):
         return float(score_segment(text, mode="shorts"))
     except Exception:
         return 0.0
+
+
+def _stutters(text):
+    """True when a sentence repeats a word straight away in its first six words ("I'm, I'm floating") or is halting (disfluency above 0.15): fine inside a clip, not as its first line."""
+    words = re.findall(r"[a-z']+", str(text).lower())[:6]
+    return any(a == b for a, b in zip(words, words[1:])) or disfluency(text) > 0.15
 
 
 def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_teaser=MIN_TEASER, max_teaser=MAX_TEASER):
@@ -61,6 +67,8 @@ def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_
             continue                                      # the first thing heard cannot lean on something the viewer has not heard
         if weak_opening(text):
             continue                                      # "And then after that ...", "Um, so ...": no first line either
+        if _stutters(text):
+            continue                                      # the first second the viewer hears is not somebody searching for words ("So I'm, I'm floating ...")
         opening = [w for w in words if s - 0.01 <= float(w["start"]) <= e][:FIRST_WORDS]
         if any(float(w["end"]) - float(w["start"]) < NO_LENGTH or " " in str(w["word"]).strip() for w in opening):    # or words reel_words joined
             continue                                      # the cut would start part-way through the line

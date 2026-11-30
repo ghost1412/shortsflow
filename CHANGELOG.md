@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts/Highlights: the cold open no longer leads with a sentence that stutters (a repeated word in its first six words, or halting speech): on the NASA reel "So I'm, I'm floating around here ..." gives way to a clean line.
+
 - Shorts: a clip does not open on a lone "Yes." / "No." either (skipped like greetings); the benchmarks are unchanged.
 
 - Shorts/Highlights: a window whose transcript is mostly trailing-off fragments ("...here you can... ...have discussion...", at least 4 and one per 8 words) is never picked, when enough solid windows remain. On the slides talk the reel no longer opens moments inside such stretches (weak openings 2 -> 0, 235 s of 240 s kept, 4 moments), the other test reels are unchanged and the picker benchmark's recall@8 rises from 0.26 to 0.30 (recall and precision unchanged at 0.21 / 0.40).
