@@ -1,0 +1,18 @@
+{
+ "tale": {
+  "repeats": 0,
+  "role_repeats": 0,
+  "about_the_tale": 0,
+  "foreshadowing": 0,
+  "empty_plan_sections": 0,
+  "beats_without_character": 0
+ },
+ "incident": {
+  "repeats": 0,
+  "role_repeats": 0,
+  "about_the_tale": 0,
+  "foreshadowing": 0,
+  "empty_plan_sections": 0,
+  "beats_without_character": 0
+ }
+}

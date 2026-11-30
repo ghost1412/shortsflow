@@ -26,8 +26,8 @@ def _run(module, argv=None):
 def test_picker_recall_does_not_drop():
     import picker_bench
     mean = next(l for l in _run(picker_bench).splitlines() if l.startswith("MEAN"))
-    recall, precision, _, at8 = [float(x) for x in re.findall(r"[0-9.]+", mean)][:4]
-    assert recall >= 0.23 and precision >= 0.45 and at8 >= 0.36
+    recall, precision, _, at8, trails = [float(x) for x in re.findall(r"[0-9.]+", mean)][:5]
+    assert recall >= 0.23 and precision >= 0.45 and at8 >= 0.36 and trails == 0       # no picked clip ends trailing off
 
 
 def test_reels_open_cleanly():

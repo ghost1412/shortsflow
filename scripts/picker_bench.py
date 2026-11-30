@@ -88,8 +88,21 @@ def bench(transcripts_dir, gold_dir, suffix="", ks=(5, 8), clips=5, target=30.0,
         row.update(clip_quality.gold_scores(ranked[:clips], gold))
         for k in ks:
             row[f"recall@{k}"] = clip_quality.recall_at(ranked, gold, k)
+        row["trail_ends"] = trail_ends(ranked[:clips], path)
         rows.append(row)
     return rows
+
+
+def trail_ends(clips, transcript_path):
+    """How many of these clips end on a trailing-off sentence ("... and so on...", a cut-off clause)."""
+    from engine import highlight_quality as q
+    with open(transcript_path, encoding="utf-8") as f:
+        spans = q.sentence_spans(json.load(f))
+    n = 0
+    for h in clips:
+        last = [t for a, b, t in spans if b <= float(h["end"]) + 0.05 and a >= float(h["start"]) - 0.05]
+        n += bool(last) and q.trails_off_end(last[-1])
+    return n
 
 
 def mean_row(rows):
