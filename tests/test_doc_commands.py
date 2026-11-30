@@ -26,6 +26,9 @@ def commands():
                 m = re.match(r"(?:python3?|py)\s+main\.py\s+(.*)", line)
                 if m:
                     out.append((name, m.group(1)))
+                c = re.match(r"shortsflow\s+clip\s+(.*)", line)
+                if c:
+                    out.append((name, "clip " + c.group(1)))
     return out
 
 
@@ -37,6 +40,9 @@ def test_the_documented_command_parses(name, args):
         argv = shlex.split(args.replace("…", "x"))
     except ValueError:
         pytest.skip("not a plain command line")
+    if argv[:1] == ["clip"]:                     # `shortsflow clip FILE flags` becomes the pipeline flags first
+        from shortsflow.cli import clip_plan
+        argv = clip_plan(argv[1:], base_dir=ROOT)["flags"]
     err = io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
         try:

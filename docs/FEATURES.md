@@ -505,6 +505,7 @@ py main.py --source_video "https://www.youtube.com/watch?v=VIDEO_ID" --find "whe
 
 # 1a. Cut the ums and uhs (and silences) out of clips
 py main.py --source_video "URL" --tighten --remove_fillers --use_remotion
+# (--tighten_mode speed, which speeds pauses up instead of cutting them, needs plain captions: with --use_remotion the pauses are cut and a warning says so)
 
 # 1e. Edit by transcript: cut phrases, or delete words from the transcript text file and re-run
 py main.py --source_video "URL" --session_dir sessions/talk --cut "you know" --cut "so basically"
