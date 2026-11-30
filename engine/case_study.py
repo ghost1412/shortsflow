@@ -883,6 +883,7 @@ REWRITE_PROMPT = ('Rewrite this narration of the section "{title}" of a video ab
 
 
 REPEAT_LIMIT = 3      # a noun used more often than this in one section is asked to be said another way, once
+PERSON_NOUNS = frozenset("attacker hacker thief employee caller victim customer manager guard worker criminal scammer".split())     # a person said by role: asked after 2
 
 
 def vary_repeats(section, topic, source_text, ask, final=False):
@@ -890,7 +891,7 @@ def vary_repeats(section, topic, source_text, ask, final=False):
     fact and to say he, she, they or what was done instead. The rewrite is taken only when it holds fewer repeats, still passes the source check and the story rules, and is
     not much shorter; any failure keeps the narration as it was."""
     text = section.get("narration", "")
-    found = repeated_words(text, REPEAT_LIMIT)
+    found = repeated_words(text, REPEAT_LIMIT) + [x for x in repeated_words(text, 2) if x[0] in PERSON_NOUNS and x[1] <= REPEAT_LIMIT]
     if not found:
         return text
     words = ", ".join(w for w, _ in found[:3])

@@ -625,3 +625,12 @@ def test_a_story_sections_own_sentence_range_follows_the_length_setting():
     assert cs.section_sentences("lots", "short") == "lots"
     prompt = cs.build_prompt("X", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": "A tale."}], "auto", length="short")
     assert "Narration length: 2-3 short sentences" in prompt and "the number of short spoken sentences" in prompt     # one number per section, no second one in the answer shape
+
+
+def test_a_person_said_by_role_three_times_is_rewritten_but_another_noun_is_not():
+    asked = []
+    ask = lambda p: asked.append(p) or json.dumps({"narration": "The attacker called. He asked for a code. Then he got in and left."})
+    role = {"title": "t", "narration": "The attacker called. The attacker asked for a code. The attacker got in and left."}
+    assert cs.vary_repeats(role, "A hack", None, ask).startswith("The attacker called. He") and len(asked) == 1
+    thing = {"title": "t", "narration": "The server failed. The server restarted. The server failed again."}
+    assert cs.vary_repeats(thing, "A hack", None, ask) == thing["narration"] and len(asked) == 1
