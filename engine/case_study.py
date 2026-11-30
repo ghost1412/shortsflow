@@ -289,6 +289,21 @@ DIAGRAM_CHOICE = ("Choose the diagram type by the story: parties talking back an
 LENGTHS = {"short": "2-3", "standard": "4-6", "long": "6-8"}       # spoken sentences per section: about 45, 80 and 110 seconds for four sections
 
 
+def section_sentences(rng, length):
+    """A template's own range of sentences for a section ("4-5") scaled by the length setting: short takes 2-3 (so a story of five sections is about 60-75 seconds, not 100), standard
+    keeps it, long adds one. Anything that is not 'N-M' is returned as it was."""
+    m = re.fullmatch(r"(\d{1,2})-(\d{1,2})", str(rng))
+    if not m:
+        return rng
+    lo, hi = int(m.group(1)), int(m.group(2))
+    if length == "short":
+        lo = min(lo, 2)
+        return f"{lo}-{lo + 1}"
+    if length == "long":
+        return f"{lo + 1}-{hi + 1}"
+    return rng
+
+
 # how a told story differs from an explainer: no research-style hook, no figures, no facts ABOUT the tale, and the ending comes last
 STORY_VOICE = (
     "STORY: this video TELLS a story with drawn characters, and the picture follows who is named. It must sound like a person telling it to a listener, never like "
@@ -347,7 +362,7 @@ def build_prompt(topic, template, sources, layouts="auto", length="standard"):
                   "consequence, motive or comparison the sources do not give.", "", "One section per question, in this order:"]
     for s in template:
         parts.append(f"- id \"{s['id']}\" ({s['title']}): {s['question']}  " + (f"Default layout: {s['scene']}" if layouts == "auto" else f"Scene kind: {s['scene']}")
-                     + (f"  Narration length: {s['sentences']} short sentences." if s.get("sentences") else ""))
+                     + (f"  Narration length: {section_sentences(s['sentences'], length)} short sentences." if s.get("sentences") else ""))
     if layouts == "auto":
         parts += ["", "Pick the layout of each section yourself, from this list, whichever shows THAT section best, and do not use the same layout for two sections in a row (two pictures may follow each other):"]
         parts += [f"  {name}: {LAYOUT_HELP[name]}" for name in AUTO_LAYOUTS]
@@ -361,7 +376,7 @@ def build_prompt(topic, template, sources, layouts="auto", length="standard"):
                      "sentence, a number or a verb phrase. Each must be something you could SEE and point at in a drawing (an object, a device, a material, a person, a "
                      "place), not an idea or a process: \"Compressor\" and \"Cold air\" yes; \"Heat transfer\", \"External environment\" and \"Vapor compression cycle\" no.")
     parts += ["", "Return raw JSON only:",
-              '{"title": "<plain title, no emoji>", "hook": "<12 words or fewer>", "sections": [{"id": "<section id>", "narration": "<' + LENGTHS.get(length, LENGTHS["standard"]) + ' short spoken sentences, ' + ("told as a story to a listener (see STORY): who does what, and what happens next>" if story else "told like a presenter talking (see VOICE), concrete: who, what, when, how many, in order>") + '", '
+              '{"title": "<plain title, no emoji>", "hook": "<12 words or fewer>", "sections": [{"id": "<section id>", "narration": "<' + ("the number of" if any(s.get("sentences") for s in template) else LENGTHS.get(length, LENGTHS["standard"])) + ' short spoken sentences, ' + ("told as a story to a listener (see STORY): who does what, and what happens next>" if story else "told like a presenter talking (see VOICE), concrete: who, what, when, how many, in order>") + '", '
               '"scene": "<the layout you chose for this section>", "mood": "<how the narrator should sound here: tense, excited, serious, warm or calm>", '
               '"on_screen": ["<3-5 short labels, steps or figures shown on screen, never empty>"], "cites": ["S1"], '
               '"footage": ["<3 or 4 different searches for stock video, 2-4 plain words each, one per step of this section: things a camera can film, no brand, person or place names>"], "diagram": "<Mermaid source, only when the layout is diagram>"}]}',

@@ -616,3 +616,12 @@ def test_a_noun_used_too_often_in_a_section_is_rewritten_once():
     assert cs.vary_repeats(section, "A hack", None, lambda p: "no json") == section["narration"]   # an unusable answer keeps the text
     worse = lambda p: json.dumps({"narration": "The attackers called. The attackers asked. The attackers got in. The attackers posted. The attackers left."})
     assert cs.vary_repeats(section, "A hack", None, worse) == section["narration"]            # not better: keeps the text
+
+
+def test_a_story_sections_own_sentence_range_follows_the_length_setting():
+    assert [cs.section_sentences(s["sentences"], "short") for s in cs.load_template("story")] == ["2-3"] * 5
+    assert [cs.section_sentences(s["sentences"], "standard") for s in cs.load_template("story")] == ["2-3", "3-4", "4-5", "3-4", "2-3"]
+    assert [cs.section_sentences(s["sentences"], "long") for s in cs.load_template("story")] == ["3-4", "4-5", "5-6", "4-5", "3-4"]
+    assert cs.section_sentences("lots", "short") == "lots"
+    prompt = cs.build_prompt("X", cs.load_template("story"), [{"id": "S1", "ref": "r", "text": "A tale."}], "auto", length="short")
+    assert "Narration length: 2-3 short sentences" in prompt and "the number of short spoken sentences" in prompt     # one number per section, no second one in the answer shape

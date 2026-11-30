@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Story look: the story template's own sentence counts now follow `--case length` (short = 2-3 per section, long = one more) and the answer shape no longer names a second, conflicting count; a short story had run 86-104 s.
+
 - Shorts/Highlights: the cold open no longer leads with a sentence that stutters (a repeated word in its first six words, or halting speech): on the NASA reel "So I'm, I'm floating around here ..." gives way to a clean line.
 
 - Shorts: a clip does not open on a lone "Yes." / "No." either (skipped like greetings); the benchmarks are unchanged.
