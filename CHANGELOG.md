@@ -2,7 +2,7 @@
 
 Release notes for the `shortsflow` package and the Windows installer. Newest first.
 
-## Unreleased
+## 0.10.0 (2026-12-01)
 
 - Browser app: the Cold open box under Extras now also applies to a highlights video (it was ignored there). It stays off by default until the teasers have been watched.
 - Shorts: a one-word sentence ("Level?") now also ends its caption line when the next word does not end a sentence; on the four public transcripts lines that run across a sentence end fall from 405 to 49 (one-word lines rise from 302 to 649 of about 5,000).
