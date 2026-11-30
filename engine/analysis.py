@@ -1575,6 +1575,10 @@ def signal_picks(compressed_segments, mode, clip_count, target_duration, min_dur
                 return picks
         except Exception as e:
             print(f"[Warning] Sentence-window picking failed ({e}); using the time windows.")
+    from engine.highlight_quality import fragment_stretch
+    solid = [s for s in compressed_segments if not fragment_stretch(s.get('text'))]       # a stretch where the transcript is only fragments is never a moment
+    if len(solid) >= max(clip_count, 3):
+        compressed_segments = solid
     fallback_candidates = sorted(compressed_segments,
                                  key=lambda x: x.get('norm_score', 0) + x.get('norm_audio', 0) + opening_rank(x.get('text')), reverse=True)
     if mode == "long" and target_duration:

@@ -63,3 +63,14 @@ def test_a_line_of_trailing_off_fragments_is_a_weak_opening():
     from engine import highlight_quality as hq
     assert hq.weak_opening("... Wikimedia platforms... ...what's next...") and hq.weak_opening("...and then it started.")
     assert not hq.weak_opening("I think... maybe not.") and not hq.weak_opening("Normal sentence here.")
+
+
+def test_a_stretch_of_trailing_off_fragments_is_never_a_moment():
+    from engine import highlight_quality as hq
+    from engine import analysis
+    frag = "...but... ...here you can... ...have discussion... ...how much... ...date... ...that you want... ...different..."
+    assert hq.fragment_stretch(frag) and not hq.fragment_stretch("I went there... well, maybe. It was a great day and the sun shone for hours.")
+    solid = lambda a, b: {"start": a, "end": b, "text": "We talked about the plan for the new library and how people can find the books they need.", "norm_score": 0.5, "norm_audio": 0.5}   # noqa: E731
+    bad = {"start": 100.0, "end": 130.0, "text": frag, "norm_score": 0.99, "norm_audio": 0.99}
+    picks = analysis.signal_picks([solid(0, 30), solid(40, 70), solid(200, 230), bad], "shorts", 2, 30.0, 15)
+    assert all(not (p["start"] >= 100 and p["start"] < 130) for p in picks)

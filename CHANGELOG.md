@@ -4,6 +4,8 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- Shorts/Highlights: a window whose transcript is mostly trailing-off fragments ("...here you can... ...have discussion...", at least 4 and one per 8 words) is never picked, when enough solid windows remain. On the slides talk the reel no longer opens moments inside such stretches (weak openings 2 -> 0, 235 s of 240 s kept, 4 moments), the other test reels are unchanged and the picker benchmark's recall@8 rises from 0.26 to 0.30 (recall and precision unchanged at 0.21 / 0.40).
+
 - Story look: a drawing the image check rejects now says what the image model saw ("not recognised (the image model saw: a kitchen table)"), and places and events (kitchen, grand ball, hall, forest) are no longer sent to the one-object drawer, since the backdrop shows them and their drawings failed the check.
 
 - Speaker switching: a missing decision (a missed face, a quiet frame) no longer restarts the count toward a camera switch. On the two saved test clips: wrong-person time 2.5+2.2 s -> 2.5+0.9 s (0 s + 0.9 s with the turn rule), right-person time 11.0+14.2 s -> 10.6+13.6 s (the price: a little less close-up time, a little more wide shot).

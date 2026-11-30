@@ -181,6 +181,15 @@ def trails_off_end(sentence):
     return last in NARROW_DANGLING
 
 
+def fragment_stretch(text):
+    """True when a window's text is mostly trailing-off fragments ("...here you can... ...have discussion... ...how much..."): the transcript failed there, so nothing
+    in it is worth clipping. At least 4 fragments and one for every 8 words."""
+    text = str(text or "")
+    pieces = len(re.findall(r"\.\.\.|…", text))
+    words = len(re.findall(r"[A-Za-z']+", text))
+    return pieces >= 4 and words > 0 and pieces / words >= 0.125
+
+
 def weak_opening(text):
     """True when a sentence is a poor first line for a clip: a mic check at its start, a connective or filler sound first
     ("And ...", "Uh, ..."), or a soft filler followed by a comma ("So, ...", "Well, ..."). "So I quit my job" is not weak."""
