@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- `shortsflow doctor` now ends with the next step ("run `shortsflow webui` and press Try a 2-minute sample") when everything is ready.
 - Shorts: a caption line now ends where a sentence ends (a line used to run on into the next sentence: "that is it. So next"), when it already holds two words.
 - Shorts: when the interviewer asks a question and the other person is heard answering, the answer now goes to the other person (it used to go to a wide shot of both); on the saved interview clip the right person is on screen 61% of the talk (was 51%), wrong 0.
 - Story look: a person said by role ("the attacker", "the employee") three times in one section is asked to be said another way; other nouns still wait for a fourth.

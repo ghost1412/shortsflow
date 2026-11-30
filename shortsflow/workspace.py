@@ -105,7 +105,8 @@ def doctor_lines(rows):
     if missing:
         lines.append(f"\n{missing} item(s) to fix before you can clip.")
     else:
-        lines.append("\nReady to clip." + (f" The {optional} optional item(s) add features; skip any you do not need." if optional else ""))
+        lines.append("\nReady to clip." + (f" The {optional} optional item(s) add features; skip any you do not need." if optional else "")
+                     + "\nNext: run `shortsflow webui` and press \"Try a 2-minute sample\".")
     return lines, missing
 
 
