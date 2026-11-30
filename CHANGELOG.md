@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- `scripts/story_bench.py`: offline numbers for finished story runs (repeats, empty plan sections, beats without a character); no model, no render.
 - Highlights: `scripts/reel_bench.py` prints the chapter titles the reel gets without a model and counts repeated or one-word ones; the keyword fallback skips a few more filler words (makes, write, getting, any, create, yep).
 - `shortsflow doctor` now ends with the next step ("run `shortsflow webui` and press Try a 2-minute sample") when everything is ready.
 - Shorts: a caption line now ends where a sentence ends (a line used to run on into the next sentence: "that is it. So next"), when it already holds two words.
