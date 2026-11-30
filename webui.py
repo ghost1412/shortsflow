@@ -987,6 +987,8 @@ def quick_clip(url, upload, clip_count, captions, caption_style="HORMOZI", use_b
                "--session_dir", session, "--output_json", results]
         if captions:
             cmd += ["--reel_captions"]
+        if cold_open:
+            cmd += ["--cold_open"]
         cmd += web_args.template_args(visual_template, intro_animation, outro_animation, tpl_speaker, tpl_role, tpl_show, tpl_handle, tpl_headline, tpl_cta)
     else:
         cmd = [*_pipeline_cmd(), "--source_video", source, "--extract_mode", "shorts",
@@ -2124,7 +2126,7 @@ def build_ui():
                                 clip_hook = gr.Checkbox(label="Hook title overlay", info="Needs Remotion captions")
                                 clip_emoji = gr.Checkbox(label="Caption emoji", info="Needs Remotion captions")
                                 clip_zoom = gr.Checkbox(label="Auto zoom", info="Punch-in on key words; needs Remotion captions, skipped for the stacked satisfying-video picture")
-                                clip_cold = gr.Checkbox(label="Cold open", info="Strongest line first as a short teaser, then the clip")
+                                clip_cold = gr.Checkbox(label="Cold open", info="Strongest line first as a short teaser, then the clip (a highlights video too)")
                                 clip_stats = gr.Checkbox(label="Number pop-ups", info="Striking numbers shown big when said; needs Remotion captions")
                             clip_filler = gr.File(label="Footage for the bottom half (for the clip-on-top picture)", file_types=["video"], type="filepath")
                             clip_spoken = gr.Dropdown(SPOKEN_CHOICES, value="en", label="Language spoken in the video")
