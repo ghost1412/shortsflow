@@ -48,7 +48,8 @@ def test_apply_turns_takes_the_asker_off_the_screen_while_the_answer_goes_on():
     times = [0.5 * i for i in range(12)]
     decisions = ["R", "R", "R", "R", None, "L", "R", "R", "L", "L", "R", "R"]
     out = sf.apply_turns(times, decisions, [(2.5, 5.0, 2.0)])
-    assert out[:5] == decisions[:5] and out[5] == "L" and out[6] == "split" and out[7] == "split" and out[8] == "L" and out[10] == "R"      # only inside the window, only the asker
+    assert out[:5] == decisions[:5] and out[5] == "L" and out[6] == "L" and out[7] == "L" and out[8] == "L" and out[10] == "R"      # only inside the window, only the asker
+    assert sf.apply_turns(times, ["R"] * 12, [(2.5, 5.0, 2.0)])[6] == "split"                     # the other person is never heard in the window: doubt shows both
     assert sf.apply_turns(times, [None] * 12, [(2.5, 5.0, 2.0)]) == [None] * 12                 # nobody known to be the asker: nothing changes
 
 

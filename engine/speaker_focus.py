@@ -318,9 +318,11 @@ def apply_turns(times, decisions, windows, look_back=3.0):
         if not before:
             continue
         asker = max(set(before), key=before.count)
+        other = "R" if asker == "L" else "L"
+        answered = any(start <= t < end and d == other for t, d in zip(times, decisions))   # the other person is heard in this window: the answer is theirs
         for i, t in enumerate(times):
             if start <= t < end and out[i] == asker:
-                out[i] = "split"
+                out[i] = other if answered else "split"
     return out
 
 
