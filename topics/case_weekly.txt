@@ -1,0 +1,8 @@
+How binary search finds an item by halving the work | https://en.wikipedia.org/wiki/Binary_search_algorithm
+Why the sky is blue | https://en.wikipedia.org/wiki/Diffuse_sky_radiation
+How vaccines train the immune system | https://en.wikipedia.org/wiki/Vaccine
+How a compiler turns code into a program | https://en.wikipedia.org/wiki/Compiler
+Why the seasons change | https://en.wikipedia.org/wiki/Season
+How public key encryption works | https://en.wikipedia.org/wiki/Public-key_cryptography
+How a black hole forms | https://en.wikipedia.org/wiki/Black_hole
+How GPS finds where you are | https://en.wikipedia.org/wiki/Global_Positioning_System

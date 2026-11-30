@@ -1,0 +1,79 @@
+name: Weekly Case Explainer
+
+# One short sourced explainer a week, kept as a workflow artifact for review. Nothing is posted.
+# The topic comes from topics/case_weekly.txt (one "topic | link" per line); the week number picks the line.
+on:
+  schedule:
+    - cron: '17 15 * * 3'   # Wednesdays
+  workflow_dispatch:
+    inputs:
+      line:
+        description: 'Line number in topics/case_weekly.txt (empty = by week number)'
+        required: false
+        default: ''
+
+jobs:
+  explainer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install Remotion dependencies
+      working-directory: remotion-video
+      run: npm install
+
+    - name: Install FFmpeg and Chromium libraries
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 fonts-liberation || sudo apt-get install -y ffmpeg libnss3 libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2 fonts-liberation
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Keys
+      run: |
+        echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> .env
+        echo "GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}" >> .env
+        echo "OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}" >> .env
+        echo "DEEPSEEK_API_KEY=${{ secrets.DEEPSEEK_API_KEY }}" >> .env
+        echo "PEXELS_API_KEY=${{ secrets.PEXELS_API_KEY }}" >> .env
+
+    - name: Pick the topic
+      id: topic
+      run: |
+        n=$(grep -c '|' topics/case_weekly.txt)
+        line="${{ github.event.inputs.line }}"
+        if [ -z "$line" ]; then line=$(( $(date +%V | sed 's/^0//') % n + 1 )); fi
+        row=$(grep '|' topics/case_weekly.txt | sed -n "${line}p")
+        echo "topic=$(echo "$row" | cut -d'|' -f1 | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
+        echo "link=$(echo "$row" | cut -d'|' -f2 | sed 's/^ *//;s/ *$//')" >> "$GITHUB_OUTPUT"
+
+    - name: Make the explainer
+      run: |
+        python main.py --mode CASE --prompt "${{ steps.topic.outputs.topic }}" --sources "${{ steps.topic.outputs.link }}" \
+          --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
+          --session_dir sessions/weekly_case --skip-upload
+
+    - name: Check the run (fails on an unverified script, dropped sentences or a short video)
+      run: python scripts/check_case_run.py sessions/weekly_case --min-seconds 20
+
+    - name: Keep the video for review
+      uses: actions/upload-artifact@v4
+      with:
+        name: weekly-case-explainer
+        path: |
+          sessions/weekly_case/case_*.mp4
+          sessions/weekly_case/script.json
+          sessions/weekly_case/decisions.md
+        retention-days: 28

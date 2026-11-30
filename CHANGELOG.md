@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## 0.10.0 (2026-12-01)
 
+- Weekly case explainer: `.github/workflows/weekly_case.yml` makes one short sourced explainer a week from `topics/case_weekly.txt` (topic | link per line), keeps it as an artifact for review and posts nothing; `scripts/check_case_run.py` fails the job on an unverified script, dropped sentences or a video under 20 s.
 - Browser app: the Cold open box under Extras now also applies to a highlights video (it was ignored there). It stays off by default until the teasers have been watched.
 - Shorts: a one-word sentence ("Level?") now also ends its caption line when the next word does not end a sentence; on the four public transcripts lines that run across a sentence end fall from 405 to 49 (one-word lines rise from 302 to 649 of about 5,000).
 - `scripts/story_bench.py` counts the content words a hook shares with the last section (a hook that gives the ending away).
