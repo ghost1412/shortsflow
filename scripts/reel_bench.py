@@ -59,7 +59,7 @@ def measure(moments, transcript, gap=20.0):
     total_video = max(ends) if ends else 1.0
     ms = sorted(moments, key=lambda h: float(h["start"]))
     r = {"moments": len(ms), "seconds": round(sum(h["end"] - h["start"] for h in ms)), "start_ok": 0, "end_ok": 0, "weak_open": 0, "bad_open": 0,
-         "boiler": 0, "trails": 0, "short": 0, "jumps": 0}
+         "boiler": 0, "trails": 0, "short": 0, "jumps": 0, "pauses": 0}
     for h in ms:
         s, e = float(h["start"]), float(h["end"])
         r["start_ok"] += any(abs(s - x) < 0.3 for x in starts)
@@ -72,6 +72,8 @@ def measure(moments, transcript, gap=20.0):
         if txt and q.trails_off_end(txt[-1]):
             r["trails"] += 1
         r["short"] += (e - s) < 15
+        ws = [w for seg in transcript.get("segments", []) for w in seg.get("words") or [] if "start" in w and "end" in w and s <= float(w["start"]) and float(w["end"]) <= e]
+        r["pauses"] = r.get("pauses", 0) + sum(1 for a, b in zip(ws, ws[1:]) if float(b["start"]) - float(a["end"]) >= 1.5)    # a pause this long inside a moment (--tighten cuts it)
     r["jumps"] = sum(1 for a, b in zip(ms, ms[1:]) if 0 < float(b["start"]) - float(a["end"]) < gap)
     if ms:
         first = ms[0]
