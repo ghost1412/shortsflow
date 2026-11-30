@@ -325,7 +325,7 @@ const chunkRanges = (words: z.infer<typeof wordSchema>[], maxWords: number, maxC
   for (let i = 0; i < words.length; i++) {
     const len = Array.from(words[i].word).length + 1;
     const pause = i > 0 ? words[i].start - words[i - 1].end : 0;
-    if (i > start && (i - start >= maxWords || chars + len > maxChars || pause > 0.8)) {
+    if (i > start && (i - start >= maxWords || chars + len > maxChars || pause > 0.8 || (i - start >= 2 && /[.!?]$/.test(words[i - 1].word)))) {   // a sentence that ends starts the next line fresh
       // a line that would stop on a word that leans on the next one ("pretended to be from") hands that word over, so a caption does not end mid-phrase
       const last = words[i - 1].word;
       const leans = pause <= 0.8 && i - 1 > start && !/[.!?,;:।॥。！？]$/.test(last) && LEANS_FORWARD.has(last.toLowerCase().replace(/[^a-z']/g, ""));
