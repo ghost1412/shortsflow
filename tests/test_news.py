@@ -124,3 +124,33 @@ def test_evergreen_pages_are_not_news():
                  "10 best phones to buy now", "iPhone vs Pixel: which is better"):
         assert nf.is_evergreen(text), text
     assert not nf.is_evergreen("Scientists discover an unknown baby whale off Canada")
+
+
+def _rss(items):
+    body = "".join(f"<item><title>{t}</title><link>{l}</link><pubDate>{d}</pubDate><description>{t} in detail.</description></item>" for t, l, d in items)
+    return f'<?xml version="1.0"?><rss version="2.0"><channel>{body}</channel></rss>'
+
+
+def test_fetch_story_returns_the_headline_with_article_links_and_skips_video_pages():
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+    from engine import news_feed as nf
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+    stamp = format_datetime(now)
+    feeds = {nf.DIRECT_FEEDS["tech"][0]: _rss([("Chipmaker unveils faster battery chip", "https://www.bbc.co.uk/news/articles/abc?at_medium=RSS", stamp),
+                                               ("Watch the chip demo", "https://www.bbc.co.uk/news/videos/xyz", stamp)]),
+             nf.DIRECT_FEEDS["tech"][1]: _rss([("Chipmaker unveils faster battery chip", "https://techcrunch.com/2026/12/01/chip/", stamp)])}
+    headline, links = nf.fetch_story("tech", get=lambda url: feeds.get(url, ""), history=[], now=now)
+    assert headline == "Chipmaker unveils faster battery chip"
+    assert links == ["https://www.bbc.co.uk/news/articles/abc", "https://techcrunch.com/2026/12/01/chip/"]
+
+
+def test_fetch_story_skips_sensitive_and_used_stories_and_says_none():
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+    from engine import news_feed as nf
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+    feed = _rss([("Missile strike kills dozens", "https://www.bbc.co.uk/news/articles/a", format_datetime(now))])
+    assert nf.fetch_story("world", get=lambda url: feed, history=[], now=now) is None
+    ok = _rss([("Telescope spots a distant galaxy", "https://www.bbc.co.uk/news/articles/b", format_datetime(now))])
+    assert nf.fetch_story("science", get=lambda url: ok, history=[{"headline": "Telescope spots a distant galaxy"}], now=now) is None

@@ -75,6 +75,8 @@ OPTIONS = (
            "GEMINI_API_KEY; a preview with a small free quota; if it cannot finish, the whole video uses the standard voice)", ("standard", "voice_server", "gemini")),
     Option("story_review", "choice", "on", "the story look's second look at its own plan (checks each picture against its sentence, adds missing people and things): on, or off to skip it "
            "(it asks the text model dozens of questions, which takes many minutes when only the model on this PC answers; the plan is used as the model made it)", ("on", "off")),
+    Option("news", "choice", "", "make the video from a fresh real headline instead of --prompt: the story is taken from BBC, NPR or TechCrunch feeds (no sensitive or "
+           "repeated stories) and the article link(s) are the sources, so the script is checked against them. The headline and the article text go to the AI text provider", ("", "world", "tech", "science")),
     Option("gemini_voice", "text", "Algieba", "with narrator=gemini: the storyteller's voice, Algieba (a grandfather, the default) or Sulafat (a grandmother); other Google prebuilt voice names work too"),
     Option("voice_sample", "path", "", "with narrator=voice_server: a recording of the voice to copy instead of the presenter's (yours, or someone "
            "who agreed; .wav or .mp3, 10-30 seconds of clean speech). It stays on this PC", check=_voice_sample),

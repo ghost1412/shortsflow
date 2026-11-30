@@ -249,6 +249,15 @@ def run(args, target_bitrate=None, target_preset=None):
     else:
         session_dir = args.session_dir if getattr(args, "session_dir", None) else os.path.join("sessions", f"case_{int(time.time())}")
         os.makedirs(session_dir, exist_ok=True)
+        if opts["news"] and not getattr(args, "prompt", None):
+            from engine import news_feed
+            found = news_feed.fetch_story(opts["news"])
+            if not found:
+                print(f"[Error] --case news={opts['news']}: no fresh, suitable story in the feeds right now (or none that was not used recently). Try again later or give --prompt and --sources.")
+                sys.exit(2)
+            args.prompt, args.sources = found[0], found[1]
+            news_feed.remember(found[0])
+            print(f"[Log] NEWS: '{found[0]}' from {', '.join(found[1])}")
         topic = (getattr(args, "prompt", None) or getattr(args, "category", None) or "").strip()
         print(f"--- CASE explainer: '{topic}' ({opts['template']} template, {', '.join(formats)}{', draft' if draft else ''}) ---")
         script = _make_script(args, session_dir, opts)

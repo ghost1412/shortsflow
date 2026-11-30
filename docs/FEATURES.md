@@ -600,6 +600,8 @@ The card sits on the right in 16:9 and in the bottom-right corner in 9:16, alway
 
 **Pace and speed of the local voice.** The voice server speaks a little slower and with more variety than its own default (pace 0.35, variety 0.9) and the audio is played 1.1 times faster, pitch kept. `SHORTSFLOW_VOICE_PACE` (lower is slower and more even), `SHORTSFLOW_VOICE_VARIETY` (higher varies more) and `SHORTSFLOW_VOICE_SPEED` (1.0 is as spoken) change them. A voice copied from a human recording sounds less synthetic than one copied from a computer voice.
 
+**A news explainer.** `python main.py --mode CASE --case news=tech --case length=short --case formats=9:16` takes a fresh real headline (`world`, `tech` or `science`) from BBC, NPR or TechCrunch feeds, skips sensitive and recently used stories, and uses the article link(s) as the sources, so every sentence is checked against the article. No `--prompt` is needed. The headline and the article text go to the AI text provider, like any source. Say what the article says in the video's own words; the sources are credited on screen.
+
 **Skipping the story review.** `--case story_review=off` skips the story look's second look at its own plan (it checks each picture against its sentence and adds missing people and things). With only the model on this PC that review asks dozens of questions and can take many minutes; the plan is then used as the model made it.
 
 **In your own voice.** Add `--case voice_sample=me.wav` (or, on the Case card, open *Narrate in your own voice*, upload or record 10-30 seconds and tick that it is your voice or the person agreed): the voice server copies that recording instead of the presenter's voice. It stays on this PC. Only your own voice, or the voice of someone who agreed.

@@ -183,3 +183,65 @@ def ungrounded_numbers(story, source_text):
     have = set(re.findall(r"\d[\d,.]*", source_text or ""))
     have = {n.strip(",.") for n in have}
     return [n for n in (x.strip(",.") for x in re.findall(r"\d[\d,.]*", story or "")) if n and n not in have]
+
+
+# Publisher feeds with direct article links (Google News links are redirects a reader cannot open). Used by `--case news=CATEGORY`.
+DIRECT_FEEDS = {
+    "world": ["https://feeds.bbci.co.uk/news/world/rss.xml", "https://feeds.npr.org/1004/rss.xml"],
+    "tech": ["https://feeds.bbci.co.uk/news/technology/rss.xml", "https://techcrunch.com/feed/", "https://feeds.npr.org/1019/rss.xml"],
+    "science": ["https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "https://feeds.npr.org/1007/rss.xml"],
+}
+
+
+def article_link(item):
+    """The https link of a feed item ('News (https://...)' or a bare link) without its tracking query, or '' for a video or live page."""
+    m = re.search(r"https?://[^\s)]+", str(item.get("source") or ""))
+    if not m:
+        return ""
+    url = m.group(0).split("?")[0]
+    return "" if re.search(r"/(videos?|live|av)/", url) else url
+
+
+def story_with_links(headlines, history=None, max_links=3):
+    """(headline, [article links]) of the best fresh, not sensitive story, with up to `max_links` links from different outlets that cover it, or None."""
+    best = pick(headlines, history=history, avoid_sensitive=True)
+    if best is None:
+        return None
+    links, hosts = [], set()
+    for item in [best] + [h for h in headlines if h is not best and same_story(h["headline"], best["headline"])]:
+        url = article_link(item)
+        host = re.sub(r"^https?://(www\.)?", "", url).split("/")[0]
+        if url and host not in hosts:
+            links.append(url)
+            hosts.add(host)
+    return (best["headline"], links[:max_links]) if links else None
+
+
+def fetch_story(category, get=None, history=None, now=None):
+    """(headline, links) for a news category from the publisher feeds (the last 2 days, then the last week), or None. `get(url)` returns the feed text."""
+    if get is None:
+        import requests
+
+        def get(url):
+            r = requests.get(url, timeout=10, headers={"User-Agent": "ShortsFlow/1.0 (News Aggregator)"})
+            return r.text if r.status_code == 200 else ""
+    now = now or datetime.now(timezone.utc)
+    texts = []
+    for url in DIRECT_FEEDS.get(category, []):
+        try:
+            text = get(url)
+        except Exception:
+            continue
+        if text:
+            texts.append((url, text))
+    for hours in (48, 24 * 7):
+        headlines = []
+        for url, text in texts:
+            try:
+                headlines += parse_feed(text, url, now - timedelta(hours=hours))
+            except ET.ParseError:
+                pass
+        found = story_with_links(headlines, history if history is not None else load_history())
+        if found:
+            return found
+    return None
