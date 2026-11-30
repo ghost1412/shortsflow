@@ -17,6 +17,10 @@ Have an idea for a new Video Mode, a new Caption Style, or an LLM integration? W
 - Why it would be useful
 - How it might be implemented
 
+### Good first contributions
+- Add a gold clip: a public video, its transcript and the moments you would pick (see `docs/gold/` and `scripts/picker_bench.py`). Hand-labelled sets are what the benchmark needs most.
+- Add a saved two-person speaker window for `scripts/speaker_bench.py` (numbers only, no video in the repo).
+
 ### 3. Submitting Pull Requests (PRs)
 1. **Fork the repo** and create your branch from `develop`.
 2. **If you've added code** that should be tested, add tests.

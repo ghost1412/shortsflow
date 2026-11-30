@@ -105,6 +105,8 @@ Prefer a terminal? `shortsflow clip interview.mp4 --captions`. There is also Doc
 
 Without an AI key, the picker's suggestions often differ from what a person would choose, so review them. [How we measure clip quality, with the weak spots](docs/BENCHMARKS.md).
 
+The checks run offline on four public videos, with no render: picker recall@8 is 0.36 against moments labelled by an AI model (not by people), the speaker switch shows the right person for 61% of the talk on one saved interview clip and the wrong one for 0 s, and highlight reels have no weak openings. These sets are small, so read them as regression checks.
+
 ## Help and contributing
 
 - Something wrong? [Open an issue](https://github.com/ghost1412/shortsflow/issues) with the output of `shortsflow doctor --report` (no keys or folder names in it).
