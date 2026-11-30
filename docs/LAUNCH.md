@@ -12,7 +12,7 @@ A short version of the long "Unreleased" part of the changelog, for the release 
 - **Cleaner clip openings:** a clip no longer opens on a greeting, a lone yes or no, a pronoun with nothing before it, or a stretch where the transcript is only fragments.
 - **Captions:** a line never ends on the, to, from or and, and a new line starts after a sentence ends.
 - **Highlights video:** unique chapter titles, a safer cold-open teaser (no stutter, no connective), and a stronger bonus for moments that open with a question, a number or a direct address (offline picker recall@8 from 0.30 to 0.36 on the four public videos; the gold moments were labelled by an AI model).
-- **Story look and voice:** fewer repeated names, better cards and drawings, a sentence count that follows the length setting, and a slower-to-natural local voice (pace, variety and speed settings).
+- **Story look and voice:** fewer repeated names, better cards and drawings, a sentence count that follows the length setting, and pace, variety and speed settings for the local voice server.
 
 ## Before you post (checklist)
 
