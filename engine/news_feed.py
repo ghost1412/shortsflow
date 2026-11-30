@@ -204,13 +204,16 @@ def article_link(item):
 
 def story_with_links(headlines, history=None, max_links=3):
     """(headline, [article links]) of the best fresh, not sensitive story, with up to `max_links` links from different outlets that cover it, or None."""
+    host_of = lambda url: re.sub(r"^https?://(www\.)?", "", url).split("/")[0]
+    # a video or live page has no article to read: it is not a candidate; the outlet is the site, so coverage counts different sites
+    headlines = [dict(h, outlet=host_of(article_link(h))) for h in headlines if article_link(h)]
     best = pick(headlines, history=history, avoid_sensitive=True)
     if best is None:
         return None
     links, hosts = [], set()
     for item in [best] + [h for h in headlines if h is not best and same_story(h["headline"], best["headline"])]:
         url = article_link(item)
-        host = re.sub(r"^https?://(www\.)?", "", url).split("/")[0]
+        host = host_of(url)
         if url and host not in hosts:
             links.append(url)
             hosts.add(host)
