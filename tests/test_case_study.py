@@ -642,3 +642,9 @@ def test_the_news_template_asks_for_a_bulletin_not_a_talk_to_the_viewer():
     other = cs.build_prompt("A topic", cs.load_template("case"), [{"id": "S1", "ref": "r", "text": "T"}], "auto")
     assert "NEWS VOICE" not in other and "speak to the viewer as" in other
     assert [s["id"] for s in cs.load_template("news")] == ["headline", "happened", "why", "next"]
+
+
+def test_news_footage_drops_generic_people_scenes_and_falls_back_to_the_headline():
+    assert cs.news_footage(["young couple selfie", "chemistry lab glassware", "elderly woman botanist"], "X") == ["chemistry lab glassware"]
+    assert cs.news_footage(["smiling people", "office laptop"], "New AI-driven chemistry discovery points the way") == ["driven chemistry discovery"]
+    assert cs.news_footage([], "") == []

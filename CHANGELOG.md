@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## 0.10.0 (2026-12-01)
 
+- News explainer: stock-footage searches that show generic people or office scenes (couple, selfie, woman, calendar, laptop) are dropped, and the news voice asks for searches about the real subject (the place, object or equipment); with none left, the headline words are searched.
 - Browser app: `SHORTSFLOW_AUTH_PASSWORD` (and optionally `SHORTSFLOW_AUTH_USER`) in `.env` sets a fixed login, for Docker too, where a new password was made on every start; a blank value changes nothing. Idea from a contributor pull request (`ilo360`), done without a `command:` override in docker-compose.yml, which would have crash-looped the container when the variable was unset.
 - News explainer: `--case news=...` now uses the news template (headline, what happened, why it matters, what is next), the light red newsroom look, a wipe transition and the Maya presenter unless you set those yourself; the script is written as a bulletin (key fact first, the outlet named, no "you" or advice, a headline as the hook).
 - Case explainer: `--case news=world|tech|science` makes the video from a fresh real headline (BBC, NPR, TechCrunch feeds; no sensitive or recently used stories) with the article links as the sources.

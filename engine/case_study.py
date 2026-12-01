@@ -35,7 +35,21 @@ LAYOUT_HELP = {
 NEWS_VOICE = ("NEWS VOICE: this is a short news bulletin read by a presenter. Lead with the key fact in the first sentence. Name the outlet that reported it, taken from the source link "
               "(\"the BBC reports ...\", \"according to NPR\"), at least once, and name who said or did each thing. Past tense for what happened, present tense for what is true now. "
               "Short sentences of 8 to 16 words, one fact each. Never speak to the viewer: no \"you\", no advice, no invitation to join or visit, no questions. No opinion and no hype, "
-              "and no cause or motive the sources do not state. The hook is a headline: 12 words or fewer, a statement, not a question.")
+              "and no cause or motive the sources do not state. The hook is a headline: 12 words or fewer, a statement, not a question. "
+              "FOOTAGE searches show the real subject of the story, the place, the object or the equipment it names (\"chemistry lab glassware\", \"wildflower meadow\"), never people, couples, selfies, calendars or offices.")
+
+
+NEWS_BAD_FOOTAGE = re.compile(r"\b(couple|selfie|smiling|smile|man|men|woman|women|people|person|girl|boy|friends|family|team|group|crowd|calendar|kitchen|office|laptop|meeting)\b", re.I)
+
+
+def news_footage(phrases, headline):
+    """Stock-footage searches for a news video: the ones that show generic people or a stock scene are dropped (they matched nothing in the story); with none left,
+    the headline's own words ("AI chemistry discovery") are searched, so the picture is at least about the subject."""
+    kept = [p for p in phrases if not NEWS_BAD_FOOTAGE.search(p)]
+    if kept:
+        return kept[:4]
+    words = [w for w in re.findall(r"[A-Za-z]+", str(headline or "")) if len(w) > 3 and w.lower() not in COMMON_WORDS]
+    return [" ".join(words[:3])] if words else []
 
 
 PRESETS = {
@@ -768,6 +782,8 @@ def write_script(topic, template, sources, ask, layouts="auto", check_diagram=No
         raw_footage = row.get("footage")
         raw_footage = raw_footage if isinstance(raw_footage, list) else [raw_footage]
         footage = [p for p in (" ".join(re.findall(r"[A-Za-z0-9]+", str(x or "")))[:60] for x in raw_footage) if p][:4]
+        if template[0].get("id") == "headline":
+            footage = news_footage(footage, topic)
         scene = pick_layout(sec["scene"], row.get("scene"), previous, layouts)
         wants_picture = scene == "illustration"
         wants_counters = scene == "counters"
