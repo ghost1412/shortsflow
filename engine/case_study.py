@@ -32,6 +32,12 @@ LAYOUT_HELP = {
     "quote": "one key line that sums the section up; the first label is the line",
 }
 
+NEWS_VOICE = ("NEWS VOICE: this is a short news bulletin read by a presenter. Lead with the key fact in the first sentence. Name the outlet that reported it, taken from the source link "
+              "(\"the BBC reports ...\", \"according to NPR\"), at least once, and name who said or did each thing. Past tense for what happened, present tense for what is true now. "
+              "Short sentences of 8 to 16 words, one fact each. Never speak to the viewer: no \"you\", no advice, no invitation to join or visit, no questions. No opinion and no hype, "
+              "and no cause or motive the sources do not state. The hook is a headline: 12 words or fewer, a statement, not a question.")
+
+
 PRESETS = {
     # one section that is a single continuous Manim animation over the whole narration (`--mode ANIMATE`)
     "animation": [
@@ -81,11 +87,11 @@ PRESETS = {
     # a news story: sharp, attributed, balanced (every claim belongs to the person who made it; the video takes no side)
     "news": [
         {"id": "headline", "title": "The headline", "question": "What is the single biggest thing that happened? Write it like a sharp news explainer: short punchy sentences, active verbs, the stakes first, "
-                                                                "and who said or did it named. No hype the source does not back.", "scene": "quote"},
-        {"id": "happened", "title": "What happened", "question": "What happened, in order, with who said or did each thing (name them, quote only what the source quotes)?", "scene": "timeline"},
-        {"id": "sides", "title": "Who says what", "question": "What does each side say it wants or claims, side by side? Attribute every claim to the person or group that made it, "
-                                                              "and do not take a side.", "scene": "compare"},
-        {"id": "next", "title": "What to watch next", "question": "What is still unresolved, what could happen next, and what should the viewer watch for?", "scene": "checklist"},
+                                                                "and who said or did it named. No hype the source does not back.", "scene": "quote", "sentences": "2-3"},
+        {"id": "happened", "title": "What happened", "question": "What happened, in order, with who said or did each thing (name them, quote only what the source quotes)?", "scene": "timeline", "sentences": "3-4"},
+        {"id": "why", "title": "Why it matters", "question": "Why does it matter, with the real numbers, amounts or dates the source gives? Attribute every claim to the person or group that made it, "
+                                                              "and do not take a side.", "scene": "counters", "sentences": "2-3"},
+        {"id": "next", "title": "What's next", "question": "What is still unresolved or due to happen next, according to the source? Only what the source says; no advice to the viewer.", "scene": "checklist", "sentences": "2"},
     ],
     "recipe": [
         {"id": "what", "title": "The dish", "question": "What is this dish, where is it from, and what does it taste like?", "scene": "quote"},
@@ -360,6 +366,9 @@ def build_prompt(topic, template, sources, layouts="auto", length="standard"):
                   "instead of stacking jargon; link the sentences (but, then, and) so it flows as a story. Never start two sentences in a row the "
                   "same way, and no bullet-point phrasing. Use a cause word (that's why, because, so) ONLY when the sources state that very cause, and never add a "
                   "consequence, motive or comparison the sources do not give.", "", "One section per question, in this order:"]
+        if template and template[0].get("id") == "headline":          # the news template: a bulletin, not a talk to one viewer
+            i = next(k for k, p in enumerate(parts) if "VOICE:" in p)
+            parts[i] = parts[i][:parts[i].index("VOICE:")] + NEWS_VOICE
     for s in template:
         parts.append(f"- id \"{s['id']}\" ({s['title']}): {s['question']}  " + (f"Default layout: {s['scene']}" if layouts == "auto" else f"Scene kind: {s['scene']}")
                      + (f"  Narration length: {section_sentences(s['sentences'], length)} short sentences." if s.get("sentences") else ""))

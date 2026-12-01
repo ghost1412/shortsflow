@@ -634,3 +634,11 @@ def test_a_person_said_by_role_three_times_is_rewritten_but_another_noun_is_not(
     assert cs.vary_repeats(role, "A hack", None, ask).startswith("The attacker called. He") and len(asked) == 1
     thing = {"title": "t", "narration": "The server failed. The server restarted. The server failed again."}
     assert cs.vary_repeats(thing, "A hack", None, ask) == thing["narration"] and len(asked) == 1
+
+
+def test_the_news_template_asks_for_a_bulletin_not_a_talk_to_the_viewer():
+    news = cs.build_prompt("A headline", cs.load_template("news"), [{"id": "S1", "ref": "https://www.bbc.co.uk/news/articles/x", "text": "Text."}], "auto")
+    assert "NEWS VOICE" in news and "Never speak to the viewer" in news and "speak to the viewer as" not in news
+    other = cs.build_prompt("A topic", cs.load_template("case"), [{"id": "S1", "ref": "r", "text": "T"}], "auto")
+    assert "NEWS VOICE" not in other and "speak to the viewer as" in other
+    assert [s["id"] for s in cs.load_template("news")] == ["headline", "happened", "why", "next"]

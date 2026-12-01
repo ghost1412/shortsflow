@@ -154,3 +154,13 @@ def test_fetch_story_skips_sensitive_and_used_stories_and_says_none():
     assert nf.fetch_story("world", get=lambda url: feed, history=[], now=now) is None
     ok = _rss([("Telescope spots a distant galaxy", "https://www.bbc.co.uk/news/articles/b", format_datetime(now))])
     assert nf.fetch_story("science", get=lambda url: ok, history=[{"headline": "Telescope spots a distant galaxy"}], now=now) is None
+
+
+def test_news_key_picks_the_news_look_unless_the_user_chose_one():
+    from types import SimpleNamespace
+    from engine.modes import case
+    assert case._given(SimpleNamespace(case=["news=tech", "theme=dark", "length"], case_file=None)) == {"news", "theme", "length"}
+    given = case._given(SimpleNamespace(case=["news=tech", "theme=dark"], case_file=None))
+    opts = {"news": "tech", "theme": "dark", "template": "case", "transition": "number", "avatar": "off"}
+    opts.update({k: v for k, v in case.NEWS_LOOK.items() if k not in given})
+    assert opts["theme"] == "dark" and opts["template"] == "news" and opts["avatar"] == "maya"

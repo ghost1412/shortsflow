@@ -29,6 +29,22 @@ def _options(args):
         sys.exit(0 if "CASE options" in str(e) else 2)
 
 
+NEWS_LOOK = {"template": "news", "theme": "newsroom", "transition": "wipe", "avatar": "maya"}     # what --case news=... uses unless the user chose it
+
+
+def _given(args):
+    """The option keys the user set on the command line (--case KEY=VALUE) or in a --case_file."""
+    keys = {str(x).split("=")[0].strip() for x in (getattr(args, "case", None) or [])}
+    path = getattr(args, "case_file", None)
+    if path:
+        try:
+            with open(path, encoding="utf-8") as f:
+                keys |= set(json.load(f))
+        except (OSError, ValueError, TypeError):
+            pass
+    return keys
+
+
 def _make_script(args, session_dir, opts):
     """Write the script from the topic and sources. Exits with a clear message when it cannot."""
     from engine import case_study as cs
@@ -233,6 +249,9 @@ def run(args, target_bitrate=None, target_preset=None):
     from engine import case_render as cr
 
     opts = _options(args)
+    if opts["news"]:
+        given = _given(args)
+        opts.update({k: v for k, v in NEWS_LOOK.items() if k not in given})
     os.environ["SHORTSFLOW_STORY_REVIEW"] = opts["story_review"]            # read by engine.case_story.reviewed
     formats = opts["formats"].split(",")
     draft = bool(opts["draft"])
