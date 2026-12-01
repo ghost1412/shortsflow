@@ -82,6 +82,8 @@ def _make_script(args, session_dir, opts):
     if script is None:
         print(f"[Error] The script could not be written: {error}")
         sys.exit(1)
+    if getattr(args, "_news", None):
+        script["news"] = args._news                       # {"outlet", "date"}: shown on the news video's cover and lower bar
     for d in script["dropped"]:
         print(f"[Log] Dropped (not in the sources: {', '.join(d['unsupported'])}): {d['sentence'][:100]}")
     with open(os.path.join(session_dir, "script.json"), "w", encoding="utf-8") as f:
@@ -275,6 +277,7 @@ def run(args, target_bitrate=None, target_preset=None):
                 print(f"[Error] --case news={opts['news']}: no fresh, suitable story in the feeds right now (or none that was not used recently). Try again later or give --prompt and --sources.")
                 sys.exit(2)
             args.prompt, args.sources = found[0], found[1]
+            args._news = {"outlet": news_feed.outlet_name(found[1][0]), "date": news_feed.show_date(found[2])}
             news_feed.remember(found[0])
             print(f"[Log] NEWS: '{found[0]}' from {', '.join(found[1])}")
         topic = (getattr(args, "prompt", None) or getattr(args, "category", None) or "").strip()

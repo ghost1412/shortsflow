@@ -140,9 +140,11 @@ def test_fetch_story_returns_the_headline_with_article_links_and_skips_video_pag
     feeds = {nf.DIRECT_FEEDS["tech"][0]: _rss([("Chipmaker unveils faster battery chip", "https://www.bbc.co.uk/news/articles/abc?at_medium=RSS", stamp),
                                                ("Watch the chip demo", "https://www.bbc.co.uk/news/videos/xyz", stamp)]),
              nf.DIRECT_FEEDS["tech"][1]: _rss([("Chipmaker unveils faster battery chip", "https://techcrunch.com/2026/12/01/chip/", stamp)])}
-    headline, links = nf.fetch_story("tech", get=lambda url: feeds.get(url, ""), history=[], now=now)
+    headline, links, published = nf.fetch_story("tech", get=lambda url: feeds.get(url, ""), history=[], now=now)
     assert headline == "Chipmaker unveils faster battery chip"
     assert links == ["https://www.bbc.co.uk/news/articles/abc", "https://techcrunch.com/2026/12/01/chip/"]
+    assert published.startswith("2026-12-01") and nf.show_date(published) == "1 Dec 2026"
+    assert nf.outlet_name(links[0]) == "BBC News" and nf.outlet_name(links[1]) == "TechCrunch" and nf.outlet_name("https://example.org/a") == "example.org"
 
 
 def test_fetch_story_skips_sensitive_and_used_stories_and_says_none():

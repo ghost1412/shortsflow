@@ -51,6 +51,7 @@ export const caseVideoSchema = z.object({
   })).default([]),
   words: z.array(z.object({ word: z.string(), start: z.number(), end: z.number() })).default([]),
   avatar: avatarSchema.optional(),
+  news: z.object({ outlet: z.string().default(""), date: z.string().default("") }).optional(),   // a news video: the outlet and the date, shown with a red LATEST badge
   transition: z.enum(CASE_TRANSITIONS).default("number"),   // number: a big section number and title; fade; slide; zoom; wipe; cut             // a drawn presenter in the corner who talks with the narration (engine/avatars.py)
 });
 type Props = z.infer<typeof caseVideoSchema>;
@@ -1016,7 +1017,7 @@ const StoryCover: React.FC<{ backdrop: string; heading: string; sub?: string; li
   );
 };
 
-const SectionScene: React.FC<{ index: number; total: number; section: Props["sections"][number]; p: Pal; accent: string; frames: number; transition?: Props["transition"] }> = ({ index, total, section, p, accent, frames, transition = "number" }) => {
+const SectionScene: React.FC<{ index: number; total: number; section: Props["sections"][number]; p: Pal; accent: string; frames: number; transition?: Props["transition"]; news?: Props["news"] }> = ({ index, total, section, p, accent, frames, transition = "number", news }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { u, h, portrait } = useUnit();
@@ -1092,7 +1093,13 @@ const SectionScene: React.FC<{ index: number; total: number; section: Props["sec
           )}
         </div>
       </AbsoluteFill>
-      {(section.sourceLabels ?? []).length > 0 && (
+      {news && (
+        <div style={{ position: "absolute", right: 56 * u, top: (portrait ? 168 : 44) * u, display: "flex", alignItems: "center", gap: 12 * u, background: p.card, backdropFilter: p.blur, border: `1px solid ${p.line}`, borderRadius: 999, padding: `${8 * u}px ${20 * u}px ${8 * u}px ${10 * u}px`, opacity: interpolate(frame, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
+          <span style={{ fontFamily: MONO, fontSize: 20 * u, color: "#ffffff", background: "#d7263d", letterSpacing: 2, padding: `${4 * u}px ${12 * u}px`, borderRadius: 999 }}>LATEST</span>
+          <span style={{ fontFamily: FONT, fontSize: 24 * u, color: p.text }}>{[news.outlet, news.date].filter(Boolean).join(" · ")}</span>
+        </div>
+      )}
+      {!news && (section.sourceLabels ?? []).length > 0 && (
         <div style={{ position: "absolute", right: 56 * u, top: (portrait ? 168 : 44) * u, display: "flex", alignItems: "center", gap: 10 * u, background: p.card, backdropFilter: p.blur, border: `1px solid ${p.line}`, borderRadius: 999, padding: `${8 * u}px ${20 * u}px`, opacity: interpolate(frame, [36, 52], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
           <span style={{ fontFamily: MONO, fontSize: 20 * u, color: accent, letterSpacing: 2 }}>SOURCE</span>
           <span style={{ fontFamily: FONT, fontSize: 24 * u, color: p.text }}>{(section.sourceLabels ?? []).join(" · ")}</span>
@@ -1110,7 +1117,7 @@ const SectionScene: React.FC<{ index: number; total: number; section: Props["sec
   );
 };
 
-const Cover: React.FC<{ title: string; p: Pal; accent: string; frames: number; sub?: string; lines?: string[]; hook?: string }> = ({ title, p, accent, frames, sub, lines, hook }) => {
+const Cover: React.FC<{ title: string; p: Pal; accent: string; frames: number; sub?: string; lines?: string[]; hook?: string; news?: Props["news"] }> = ({ title, p, accent, frames, sub, lines, hook, news }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { u } = useUnit();
@@ -1122,7 +1129,14 @@ const Cover: React.FC<{ title: string; p: Pal; accent: string; frames: number; s
       <div style={{ width: 120 * u * t, height: 8 * u, background: accent, borderRadius: 4, marginBottom: 40 * u, boxShadow: `0 0 ${24 * u}px ${accent}` }} />
       {hook ? (
         <>
-          <div style={{ fontFamily: MONO, fontSize: 36 * u, color: accent, letterSpacing: 2, textTransform: "uppercase", marginBottom: 26 * u, opacity: t }}>{title}</div>
+          {news ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 18 * u, marginBottom: 26 * u, opacity: t }}>
+              <span style={{ fontFamily: MONO, fontSize: 36 * u, color: "#ffffff", background: "#d7263d", letterSpacing: 3, padding: `${6 * u}px ${20 * u}px`, borderRadius: 8 * u }}>LATEST</span>
+              <span style={{ fontFamily: MONO, fontSize: 34 * u, color: p.dim, letterSpacing: 1, textTransform: "uppercase" }}>{[news.outlet, news.date].filter(Boolean).join(" · ")}</span>
+            </div>
+          ) : (
+            <div style={{ fontFamily: MONO, fontSize: 36 * u, color: accent, letterSpacing: 2, textTransform: "uppercase", marginBottom: 26 * u, opacity: t }}>{title}</div>
+          )}
           <div style={{ fontFamily: FONT, fontSize: (hook.length > 60 ? 76 : 96) * u, fontWeight: 800, color: p.text, lineHeight: 1.08, opacity: t, transform: `translateY(${(1 - t) * 40 * u}px)` }}>{hook}</div>
         </>
       ) : (
@@ -1234,7 +1248,7 @@ export const CaseVideo: React.FC<Props> = (props) => {
           {storyBackdrops.length ? (
             <StoryCover backdrop={storyBackdrops[0]} heading={props.hook || props.title} sub={note ?? (props.hook ? props.title : undefined)} frames={introF} />
           ) : (
-            <Cover title={props.title} hook={props.hook} p={p} accent={accent} frames={introF} sub={note} />
+            <Cover title={props.title} hook={props.hook} p={p} accent={accent} frames={introF} sub={note} news={props.news} />
           )}
         </Sequence>
       )}
@@ -1243,7 +1257,7 @@ export const CaseVideo: React.FC<Props> = (props) => {
         const frames = Math.max(15, Math.round(s.end * fps) - from);
         return (
           <Sequence key={i} from={from} durationInFrames={frames}>
-            <SectionScene index={i} total={sections.length} section={s} p={p} accent={accent} frames={frames} transition={props.transition} />
+            <SectionScene index={i} total={sections.length} section={s} p={p} accent={accent} frames={frames} transition={props.transition} news={props.news} />
           </Sequence>
         );
       })}

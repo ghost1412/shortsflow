@@ -217,3 +217,10 @@ def test_labels_the_narrator_never_says_share_the_time_left_instead_of_bunching_
     assert labels[0] == "Sunlight" and cues == sorted(cues)
     assert cues[-1] - cues[1] >= 6 and cues[-1] <= 30 - 0.5                  # spread over the section, not 1.2 s apart
     assert cr.spoken_order(["Dragon", "Castle"], words, duration=None)[1][1] - cr.spoken_order(["Dragon", "Castle"], words, duration=None)[1][0] >= 1.2
+
+
+def test_a_news_script_carries_its_outlet_and_date_into_the_props():
+    words = [[{"word": "a", "start": 0.0, "end": 0.3}], [{"word": "b", "start": 0.0, "end": 0.3}]]
+    props = cr.build_props(dict(SCRIPT, news={"outlet": "BBC News", "date": "1 Dec 2026"}), [(2.0, 8.0), (8.0, 12.0)], words)
+    assert props["news"] == {"outlet": "BBC News", "date": "1 Dec 2026"}
+    assert "news" not in cr.build_props(SCRIPT, [(2.0, 8.0), (8.0, 12.0)], words)

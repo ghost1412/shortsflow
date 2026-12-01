@@ -324,6 +324,8 @@ def build_props(script, timing, words_per_section, theme="dark", accent=None, in
              "sources": list(dict.fromkeys(source_label(s["ref"]) for s in script.get("sources", []))), "removedClaims": len(script.get("dropped") or []),
              "captionsOff": not captions, "sections": sections, "words": words,
              "bgMusicVolume": music_volume, "transition": transition}
+    if script.get("news"):
+        props["news"] = {"outlet": str(script["news"].get("outlet") or ""), "date": str(script["news"].get("date") or "")}
     if avatar:
         props["avatar"] = avatar             # a clean spec from engine/avatars.load: the drawn presenter
     if accent:

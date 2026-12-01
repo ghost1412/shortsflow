@@ -202,8 +202,26 @@ def article_link(item):
     return "" if re.search(r"/(videos?|live|av)/", url) else url
 
 
+OUTLETS = {"bbc.co.uk": "BBC News", "bbc.com": "BBC News", "npr.org": "NPR", "techcrunch.com": "TechCrunch"}
+
+
+def outlet_name(url):
+    """A readable outlet name for an article link ('https://www.bbc.co.uk/news/...' -> 'BBC News'); the site name when it is not a known one."""
+    host = re.sub(r"^https?://(www\.)?", "", str(url or "")).split("/")[0].lower()
+    return OUTLETS.get(host) or host
+
+
+def show_date(published):
+    """'1 Dec 2026' for an ISO date or datetime ('2026-12-01T07:20:00+00:00'); today's date when it cannot be read."""
+    try:
+        d = datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+    except ValueError:
+        d = datetime.now(timezone.utc)
+    return f"{d.day} {d:%b %Y}"
+
+
 def story_with_links(headlines, history=None, max_links=3):
-    """(headline, [article links]) of the best fresh, not sensitive story, with up to `max_links` links from different outlets that cover it, or None."""
+    """(headline, [article links], published) of the best fresh, not sensitive story, with up to `max_links` links from different outlets that cover it, or None."""
     host_of = lambda url: re.sub(r"^https?://(www\.)?", "", url).split("/")[0]
     # a video or live page has no article to read: it is not a candidate; the outlet is the site, so coverage counts different sites
     headlines = [dict(h, outlet=host_of(article_link(h))) for h in headlines if article_link(h)]
@@ -217,11 +235,11 @@ def story_with_links(headlines, history=None, max_links=3):
         if url and host not in hosts:
             links.append(url)
             hosts.add(host)
-    return (best["headline"], links[:max_links]) if links else None
+    return (best["headline"], links[:max_links], best.get("published")) if links else None
 
 
 def fetch_story(category, get=None, history=None, now=None):
-    """(headline, links) for a news category from the publisher feeds (the last 2 days, then the last week), or None. `get(url)` returns the feed text."""
+    """(headline, links, published) for a news category from the publisher feeds (the last 2 days, then the last week), or None. `get(url)` returns the feed text."""
     if get is None:
         import requests
 
