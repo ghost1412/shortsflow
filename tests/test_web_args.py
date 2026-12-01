@@ -180,9 +180,10 @@ def test_cold_open_flag_in_extras():
     assert "--cold_open" not in web_args.extras_args()
 
 
-def test_shared_or_network_webui_always_gets_a_login():
+def test_shared_or_network_webui_always_gets_a_login(monkeypatch):
     from shortsflow import web_args
     import pytest
+    monkeypatch.delenv("SHORTSFLOW_AUTH_PASSWORD", raising=False)
     assert web_args.resolve_auth(None, False, "127.0.0.1") is None                      # local only: no login needed
     user, pw = web_args.resolve_auth(None, True, "127.0.0.1")                          # --share: generated
     assert user == "shortsflow" and len(pw) >= 8
@@ -315,3 +316,16 @@ def test_join_reel_checkbox_reaches_the_command(monkeypatch, tmp_path):
     assert "--join_reel" in seen["cmd"]
     list(webui.quick_clip("https://example.com/v.mp4", None, 3, True))
     assert "--join_reel" not in seen["cmd"]
+
+
+def test_a_password_from_the_environment_is_used_and_an_empty_one_is_ignored(monkeypatch):
+    from shortsflow import web_args
+    monkeypatch.setenv("SHORTSFLOW_AUTH_PASSWORD", "chosen-pass")
+    monkeypatch.delenv("SHORTSFLOW_AUTH_USER", raising=False)
+    assert web_args.resolve_auth(None, False, "127.0.0.1") == ("shortsflow", "chosen-pass")        # set: a login even for a local app
+    monkeypatch.setenv("SHORTSFLOW_AUTH_USER", "ann")
+    assert web_args.resolve_auth(None, False, "0.0.0.0") == ("ann", "chosen-pass")
+    assert web_args.resolve_auth("me:secret", True) == ("me", "secret")                              # --auth still wins
+    monkeypatch.setenv("SHORTSFLOW_AUTH_PASSWORD", "  ")
+    assert web_args.resolve_auth(None, False, "127.0.0.1") is None                                   # blank: no change, and no crash loop in Docker
+    assert web_args.resolve_auth(None, False, "0.0.0.0")[0] == "shortsflow"                          # generated, as before

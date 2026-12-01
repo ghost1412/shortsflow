@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## 0.10.0 (2026-12-01)
 
+- Browser app: `SHORTSFLOW_AUTH_PASSWORD` (and optionally `SHORTSFLOW_AUTH_USER`) in `.env` sets a fixed login, for Docker too, where a new password was made on every start; a blank value changes nothing. Idea from a contributor pull request (`ilo360`), done without a `command:` override in docker-compose.yml, which would have crash-looped the container when the variable was unset.
 - News explainer: `--case news=...` now uses the news template (headline, what happened, why it matters, what is next), the light red newsroom look, a wipe transition and the Maya presenter unless you set those yourself; the script is written as a bulletin (key fact first, the outlet named, no "you" or advice, a headline as the hook).
 - Case explainer: `--case news=world|tech|science` makes the video from a fresh real headline (BBC, NPR, TechCrunch feeds; no sensitive or recently used stories) with the article links as the sources.
 - Weekly case explainer: `.github/workflows/weekly_case.yml` makes one short sourced explainer a week from `topics/case_weekly.txt` (topic | link per line), keeps it as an artifact for review and posts nothing; `scripts/check_case_run.py` fails the job on an unverified script, dropped sentences or a video under 20 s.

@@ -2710,8 +2710,10 @@ def main(argv=None):
     if cli.share or not web_args.is_local_host(cli.host):
         os.environ["SHORTSFLOW_REMOTE"] = "1"      # other devices can open the app: no Browse dialogs, no paths on this PC
     creds = web_args.resolve_auth(cli.auth, cli.share, cli.host)
-    if creds and not cli.auth:
-        print(f"[Login] username: {creds[0]}   password: {creds[1]}   (new on every start; use --auth user:pass to choose your own)", flush=True)
+    if creds and not cli.auth and os.environ.get("SHORTSFLOW_AUTH_PASSWORD", "").strip():
+        print(f"[Login] username: {creds[0]}   (the password is SHORTSFLOW_AUTH_PASSWORD)", flush=True)
+    elif creds and not cli.auth:
+        print(f"[Login] username: {creds[0]}   password: {creds[1]}   (new on every start; use --auth user:pass, or SHORTSFLOW_AUTH_PASSWORD in .env, to choose your own)", flush=True)
     from shortsflow import schedule
     schedule.start_background(ROOT, ENV_PATH)       # sends scheduled videos when their time comes, while the app is open
     build_ui().queue(default_concurrency_limit=1).launch(

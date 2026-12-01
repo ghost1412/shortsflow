@@ -412,12 +412,15 @@ def is_web_link(text):
 def resolve_auth(auth, share, host="127.0.0.1"):
     """(username, password) or None. A shared (public) link, or an app listening on the network, must never be open to anyone
     who finds the URL: it can process videos on this PC and the 'Save key' box writes to .env. So without --auth a
-    password is generated (and printed once)."""
+    password is generated (and printed once), or SHORTSFLOW_AUTH_PASSWORD (and optionally SHORTSFLOW_AUTH_USER) sets a fixed one."""
     if auth:
         user, sep, pw = auth.partition(":")
         if not sep or not user or not pw:
             raise SystemExit("--auth must look like username:password")
         return user, pw
+    fixed = os.environ.get("SHORTSFLOW_AUTH_PASSWORD", "").strip()      # a password you choose (for Docker: put it in .env); the user is SHORTSFLOW_AUTH_USER or shortsflow
+    if fixed:
+        return os.environ.get("SHORTSFLOW_AUTH_USER", "").strip() or "shortsflow", fixed
     if share or host not in ("127.0.0.1", "localhost", "::1"):
         import secrets
         return "shortsflow", secrets.token_urlsafe(9)
