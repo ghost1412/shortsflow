@@ -989,6 +989,8 @@ def quick_clip(url, upload, clip_count, captions, caption_style="HORMOZI", use_b
             cmd += ["--reel_captions"]
         if cold_open:
             cmd += ["--cold_open"]
+        else:
+            cmd += ["--highlights", "cold_open=off"]       # the highlights video opens with a teaser by default; the box is how the app turns it off
         cmd += web_args.template_args(visual_template, intro_animation, outro_animation, tpl_speaker, tpl_role, tpl_show, tpl_handle, tpl_headline, tpl_cta)
     else:
         cmd = [*_pipeline_cmd(), "--source_video", source, "--extract_mode", "shorts",

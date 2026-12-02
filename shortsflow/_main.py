@@ -53,7 +53,7 @@ FLAG_GROUPS = [
      "--smart_crop --aspect_ratio --tighten --tighten_mode --remove_fillers --cut --edit_transcript --language "
      "--clip_report --add_commentary --show_banner --join_reel --mashup --mashup_mode --preview --srt --broll"),
     ("Highlights reel and transitions", "The compiled highlight reel (--extract_mode long) and cuts between shots.",
-     "--reel_captions --transitions --subject_look --subject_max --subject_color"),
+     "--reel_captions --transitions --subject_look --subject_max --subject_color --highlights --highlights_file"),
     ("Captions", "Animated captions (most need --use_remotion) and caption language.",
      "--use_remotion --caption_style --caption_color --caption_position --caption_size --subtitle_y_pos "
      "--caption_emoji --caption_lang --zh_script"),
@@ -310,6 +310,8 @@ def build_parser():
     parser.add_argument("--clone_voice", help="Path to custom audio sample file (.wav, .mp3) for zero-shot voice cloning.")
     parser.add_argument("--sources", action="append", metavar="LINK_OR_FILE", help="CASE mode: a source the script may use (a link, a text file or pasted notes); repeat up to 3 times. The script holds nothing the sources do not.")
     parser.add_argument("--case", action="append", metavar="KEY=VALUE", help="CASE mode options, repeatable: theme=neon, formats=16:9, background=images, draft, resume=FOLDER, plan_only, manim=off, template=postmortem. `--case help` lists them all.")
+    parser.add_argument("--highlights", action="append", metavar="KEY=VALUE", help="Highlights video options (--extract_mode long), repeatable: cold_open=off. The teaser line first is on by default there (not with --tighten). `--highlights help` lists them.")
+    parser.add_argument("--highlights_file", metavar="FILE", help="Highlights video: a JSON file of the same options ({\"cold_open\": false}). --highlights values win.")
     parser.add_argument("--case_file", metavar="FILE", help="CASE mode: a JSON file of the same options ({\"theme\": \"editorial\", \"formats\": \"16:9\"}), for a series that should always look alike. --case values win.")
     parser.add_argument("--voiceover", action="append", metavar="KEY=VALUE", help="VOICEOVER mode options, repeatable: sample=my_voice.wav, tone=warm, format=wav, out=FILE, server=URL. The script comes from --script (text or a .txt file). `--voiceover help` lists them all.")
     parser.add_argument("--voiceover_file", metavar="FILE", help="VOICEOVER mode: a JSON file of the same options. --voiceover values win.")
