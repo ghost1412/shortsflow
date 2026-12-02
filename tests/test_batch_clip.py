@@ -150,3 +150,12 @@ def test_clip_plan_kinds_and_path_resolution(tmp_path):
     assert clip_plan(["--watch", "nope"], base_dir=str(tmp_path))["problems"]
     with pytest.raises(SystemExit):
         clip_plan([])
+
+
+def test_clip_plan_sample_word_uses_the_public_sample(tmp_path, monkeypatch):
+    from shortsflow.sample import SAMPLE_URL
+    monkeypatch.delenv("SHORTSFLOW_WHISPER_MODEL", raising=False)
+    plan = clip_plan(["sample", "--count", "2"], base_dir=str(tmp_path))
+    assert plan["kind"] == "single" and plan["flags"][1] == SAMPLE_URL and os.environ["SHORTSFLOW_WHISPER_MODEL"] == "base"
+    _touch(tmp_path / "sample")      # a real file called sample wins
+    assert clip_plan(["sample"], base_dir=str(tmp_path))["flags"][1] == str(tmp_path / "sample")
