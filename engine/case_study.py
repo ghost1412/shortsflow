@@ -35,7 +35,7 @@ LAYOUT_HELP = {
 NEWS_VOICE = ("NEWS VOICE: this is a short news bulletin read by a presenter. Lead with the key fact in the first sentence. Name the outlet that reported it, taken from the source link "
               "(\"the BBC reports ...\", \"according to NPR\"), at least once, and name who said or did each thing. Past tense for what happened, present tense for what is true now. "
               "Short sentences of 8 to 16 words, one fact each. Never speak to the viewer: no \"you\", no advice, no invitation to join or visit, no questions. No opinion and no hype, "
-              "and no cause or motive the sources do not state. The hook is a headline: 12 words or fewer, a statement, not a question. "
+              "and no cause or motive the sources do not state. An accusation or claim is reported as one (\"says\", \"alleges\", \"denies\"), and so is every on-screen label: never write an allegation as a fact (not \"Protects corrupt interests\" but \"Alleges corrupt interests\"). The hook is a headline: 12 words or fewer, a statement, not a question. "
               "FOOTAGE searches show the real subject of the story, the place, the object or the equipment it names (\"chemistry lab glassware\", \"wildflower meadow\"), never people, couples, selfies, calendars or offices.")
 
 
