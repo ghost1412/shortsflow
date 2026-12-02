@@ -4,6 +4,7 @@
     shortsflow doctor                   check FFmpeg / Node / API keys
     shortsflow doctor --report          the same as a block to paste into a bug report (no keys, no folder names)
     shortsflow clip VIDEO_OR_URL        cut a long video into vertical shorts (no API key needed; --count N, --captions)
+    shortsflow mcp                      the MCP server (stdio) for Claude Desktop, Cursor and other assistants
     shortsflow clip sample              try it on a 10 MB public-domain sample (small speech model, quick first run)
     shortsflow clip A.mp4 B.mp4 | FOLDER   several videos in turn, with a summary table; --watch FOLDER clips new files as they appear
     shortsflow webui [--open]           browser app: paste a link or upload a video, press one button (needs `pip install "shortsflow[webui]"`)
@@ -150,6 +151,12 @@ def main(argv=None):
         except ImportError:
             from shortsflow import webui
         return webui.main(argv[1:])
+    if cmd == "mcp":      # the MCP server over stdio, for Claude Desktop, Cursor and other assistants
+        try:
+            import mcp_server  # a git checkout keeps it next to main.py
+        except ImportError:
+            from shortsflow import mcp_server
+        return mcp_server.main()
     if cmd == "api":
         import uvicorn
         uvicorn.run("shortsflow.api.app:app", host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "8080")))

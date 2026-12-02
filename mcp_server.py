@@ -33,6 +33,12 @@ JOBS: Dict[str, Dict[str, Any]] = {}
 JOBS_LOCK = threading.Lock()
 # AI tools start this server from any working directory, so find main.py (and run it) relative to this file, not to the caller
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+if not os.path.isfile(os.path.join(ROOT_DIR, "main.py")):      # installed with pip (shortsflow/mcp_server.py): the workspace is the working folder
+    try:
+        from shortsflow import workspace as _workspace
+        ROOT_DIR = _workspace.bootstrap()
+    except Exception:
+        pass
 
 
 def _server_version():
@@ -447,18 +453,25 @@ def check_arguments(tool_name, args):
     return args, None
 
 
+def _pip_command():
+    """`python -m shortsflow run` when ShortsFlow was installed with pip (no main.py next to this file), else None."""
+    import importlib.util
+    return [sys.executable, "-m", "shortsflow", "run"] if importlib.util.find_spec("shortsflow") else None
+
+
 def run_main_command(job_id: str, args_list: list):
     with JOBS_LOCK:
         JOBS[job_id] = {"status": "processing", "progress": 0, "logs": [], "output": None}
 
     main_py = os.path.join(ROOT_DIR, "main.py")
-    if not os.path.exists(main_py):
+    pip_run = None if os.path.exists(main_py) else _pip_command()
+    if not os.path.exists(main_py) and not pip_run:
         # e.g. a minimal container that only serves tools/list: say so plainly instead of failing with a Python error
         with JOBS_LOCK:
             JOBS[job_id].update({"status": "failed", "error": "Rendering needs the full ShortsFlow checkout (main.py and its "
                                  "requirements). Clone https://github.com/ghost1412/shortsflow and run mcp_server.py from it."})
         return
-    cmd = [sys.executable, main_py, "--video_id", job_id, "--skip_upload"] + args_list
+    cmd = (pip_run or [sys.executable, main_py]) + ["--video_id", job_id, "--skip_upload"] + args_list
     started = time.time()
     results_json = None
     mode = args_list[args_list.index("--mode") + 1] if "--mode" in args_list[:-1] else ""

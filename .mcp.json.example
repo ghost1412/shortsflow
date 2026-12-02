@@ -1,9 +1,9 @@
 {
   "mcpServers": {
     "shortsflow-ai-studio": {
-      "command": "python",
-      "args": ["/absolute/path/to/shortsflow/mcp_server.py"],
-      "description": "ShortsFlow AI Studio MCP server: AI shorts generation and clipping"
+      "command": "shortsflow",
+      "args": ["mcp"],
+      "description": "ShortsFlow AI Studio MCP server: AI shorts generation and clipping (after `pip install shortsflow`; from a git checkout use: python /absolute/path/to/shortsflow/mcp_server.py)"
     }
   }
 }

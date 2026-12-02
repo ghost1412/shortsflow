@@ -385,3 +385,16 @@ def test_every_tool_states_returns_and_hints():
     by_name = {t["name"]: t for t in mcp_server.TOOLS_DEFINITIONS}
     assert by_name["publish_video"]["annotations"]["destructiveHint"] and not by_name["publish_video"]["annotations"]["readOnlyHint"]
     assert set(mcp_server.CAPTION_STYLES) == _cli_choices()["--caption_style"]
+
+
+def test_shortsflow_mcp_command_answers_the_handshake(tmp_path):
+    payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
+    out = subprocess.run([sys.executable, "-m", "shortsflow", "mcp"], input=payload, capture_output=True, text=True, encoding="utf-8",
+                         cwd=ROOT, timeout=90).stdout
+    replies = [json.loads(line) for line in out.splitlines() if line.strip().startswith("{")]
+    assert replies and {t["name"] for t in replies[0]["result"]["tools"]} >= {"generate_short", "extract_clips"}
+
+
+def test_pip_installs_ship_the_mcp_server():
+    text = open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8").read()
+    assert '"mcp_server.py" = "shortsflow/mcp_server.py"' in text and '"/mcp_server.py"' in text

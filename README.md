@@ -103,6 +103,12 @@ shortsflow clip gameplay.mp4 --content game --game_framing fit   # always keep t
   <br/><sub>Open the app, pick a card, then review, edit and publish. Shown: shorts made from a public-domain NASA video.</sub>
 </p>
 
+**Use it from Claude Desktop or Cursor:** after `pip install shortsflow`, add this to the assistant's MCP settings (the file is `claude_desktop_config.json` for Claude Desktop), then ask it to "clip this video" or "make an explainer from this link". Renders run on your PC.
+
+```json
+{"mcpServers": {"shortsflow": {"command": "shortsflow", "args": ["mcp"]}}}
+```
+
 Prefer a terminal? `shortsflow clip interview.mp4 --captions`. There is also Docker, a REST API, an MCP server for AI agents and a daily GitHub Action. [All commands](docs/GUIDE.md#what-it-makes).
 
 ## Your PC, your choice of AI
