@@ -1184,13 +1184,14 @@ const Captions: React.FC<{ words: Props["words"]; accent: string; pill: string }
   const { fps } = useVideoConfig();
   const { u, h } = useUnit();
   const now = frame / fps;
-  // chunks of up to 5 words, broken at a pause or sentence end
+  // chunks of up to 4 words, broken at a pause, a comma or a sentence end
   const chunks: Props["words"][] = [];
   let cur: Props["words"] = [];
   words.forEach((w, i) => {
     cur.push(w);
     const gap = i + 1 < words.length ? words[i + 1].start - w.end : 1;
-    if (cur.length >= 5 || /[.!?\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) || gap > 0.6) {
+    const abbr = /^(mr|mrs|ms|dr|gen|col|sgt|lt|capt|sen|rep|gov|prof|st|vs|no|jr|sr)\.$/i.test(w.word);      // "Gen." is not a sentence end
+    if (cur.length >= 4 || (/[.!?\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) && !abbr) || (/[,;:]$/.test(w.word) && cur.length >= 2) || gap > 0.6) {
       // a chunk that stops on a word that leans on the next one ("pretended to be from") hands it over, so a caption does not end mid-phrase
       const ends = /[.!?,;:\u0964\u0965\u3002\uff01\uff1f]$/.test(w.word) || gap > 0.6;
       const next = !ends && cur.length > 2 && LEANS_FORWARD.has(w.word.toLowerCase().replace(/[^a-z']/g, "")) ? cur.pop() : undefined;
