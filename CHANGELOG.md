@@ -2,6 +2,11 @@
 
 Release notes for the `shortsflow` package and the Windows installer. Newest first.
 
+## Unreleased
+
+- Case explainer: a caption now stops at a comma and holds at most four words (it was five, and could end mid-phrase); an abbreviation such as "Gen." no longer counts as the end of a sentence.
+- News explainer: an accusation or claim is written as one ("says", "alleges", "denies"), also in the on-screen labels, never as a fact.
+
 ## 0.10.0 (2026-12-01)
 
 - News explainer: the video shows a red LATEST badge with the outlet and date (BBC News, NPR or TechCrunch; the article date) on the cover and on every section, in place of the small source chip; the outlet and date are kept in script.json (`news`).
