@@ -1,1 +1,1 @@
-shortsflow[webui,clip]==0.7.0
+shortsflow[webui,clip]>=0.10.0,<0.11
