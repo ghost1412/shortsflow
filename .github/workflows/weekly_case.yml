@@ -1,21 +1,30 @@
 name: Daily Case Explainer
 
-# One short sourced explainer a day (the file keeps its old name), kept as a workflow artifact for review. Nothing is posted.
-# The topic comes from topics/case_weekly.txt (one "topic | link" per line); the day of the year picks the line.
+# One short sourced explainer a day (the file keeps its old name), posted PUBLIC to YouTube after its checks pass.
+# The LLM picks the topic and its Wikipedia article (scripts/pick_topic.py); used ones are recorded in topics/used.txt so none repeats.
+# A manual run may give a line number of topics/case_weekly.txt instead. No good topic, or a failed check: nothing is posted.
 on:
   schedule:
     - cron: '17 15 * * *'   # once a day
   workflow_dispatch:
     inputs:
       line:
-        description: 'Line number in topics/case_weekly.txt (empty = by day of the year)'
+        description: 'Line number in topics/case_weekly.txt (empty = the LLM picks)'
         required: false
         default: ''
+
+permissions:
+  contents: write
+
+concurrency: daily-case-explainer
 
 jobs:
   explainer:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      GOOGLE_YOUTUBE_TOKEN: ${{ secrets.GOOGLE_YOUTUBE_TOKEN }}
+      GOOGLE_CLIENT_SECRETS: ${{ secrets.GOOGLE_CLIENT_SECRETS }}
     steps:
     - uses: actions/checkout@v4
 
@@ -52,23 +61,49 @@ jobs:
     - name: Pick the topic
       id: topic
       run: |
-        n=$(grep -c '|' topics/case_weekly.txt)
         line="${{ github.event.inputs.line }}"
-        if [ -z "$line" ]; then line=$(( $(date +%j | sed 's/^0*//') % n + 1 )); fi
-        row=$(grep '|' topics/case_weekly.txt | sed -n "${line}p")
+        if [ -n "$line" ]; then
+          row=$(grep '|' topics/case_weekly.txt | sed -n "${line}p")
+        else
+          row=$(python scripts/pick_topic.py)
+        fi
+        if [ -z "$row" ]; then echo "::warning::No good topic today: nothing is made or posted"; exit 0; fi
+        echo "row=$row" >> "$GITHUB_OUTPUT"
         echo "topic=$(echo "$row" | cut -d'|' -f1 | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
         echo "link=$(echo "$row" | cut -d'|' -f2 | sed 's/^ *//;s/ *$//')" >> "$GITHUB_OUTPUT"
 
     - name: Make the explainer
+      if: steps.topic.outputs.topic != ''
+      env:
+        TOPIC: ${{ steps.topic.outputs.topic }}
+        LINK: ${{ steps.topic.outputs.link }}
       run: |
-        python main.py --mode CASE --prompt "${{ steps.topic.outputs.topic }}" --sources "${{ steps.topic.outputs.link }}" \
+        python main.py --mode CASE --prompt "$TOPIC" --sources "$LINK" \
           --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
           --session_dir sessions/weekly_case --skip-upload
 
     - name: Check the run (fails on an unverified script, dropped sentences or a short video)
+      if: steps.topic.outputs.topic != ''
       run: python scripts/check_case_run.py sessions/weekly_case --min-seconds 20
 
+    - name: Post to YouTube (public)
+      if: steps.topic.outputs.topic != ''
+      run: python scripts/post_case_run.py sessions/weekly_case --privacy public
+
+    - name: Record the topic so it is never repeated
+      if: steps.topic.outputs.topic != ''
+      env:
+        ROW: ${{ steps.topic.outputs.row }}
+      run: |
+        python scripts/pick_topic.py --add "$ROW"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add topics/used.txt
+        git commit -m "chore: record the explainer topic that was posted [skip ci]"
+        git pull --rebase && git push
+
     - name: Keep the video for review
+      if: always() && steps.topic.outputs.topic != ''
       uses: actions/upload-artifact@v4
       with:
         name: weekly-case-explainer
