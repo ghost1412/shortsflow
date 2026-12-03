@@ -374,7 +374,7 @@ def finish_clips(args, session_dir, highlights, extracted_files, transcript_path
     # Cold open: the strongest line first, then the clip from its start (built from the finished clip, so captions come along)
     cold_infos = {}
     reel_cold_open = False       # the highlights video opens with its teaser unless `--highlights cold_open=off` (or --tighten, which moves the words)
-    if args.extract_mode == "long" and not getattr(args, "tighten", False):
+    if args.extract_mode == "long" and not getattr(args, "tighten", False) and not getattr(args, "mashup", False):
         from engine.highlights_options import HIGHLIGHTS
         try:
             reel_cold_open = HIGHLIGHTS.from_args(args)["cold_open"]
