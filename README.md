@@ -26,7 +26,7 @@
 |---|---|---|
 | Price and watermark | Free, MIT, no watermark | Check their pages: plans and limits change |
 | Your video | Clipped on your own PC | Uploaded to their servers |
-| Find a moment by meaning | `--find "where they discuss pricing"` | Check their pages |
+| Find a moment by meaning | `--find "where they discuss pricing"` uses your LLM (a Gemini key or local Ollama); with neither it matches keywords | Check their pages |
 | Edit by transcript | `--cut "you know"` removes the words you name | Check their pages |
 | Use it from an AI assistant | MCP server for Claude, Cursor and others | Check their pages |
 | Automation | REST API with webhooks, a folder watcher, a command line | Check their pages |
@@ -34,6 +34,14 @@
 | Beyond clips | Highlights video with chapters and a cold open, dubbing, recaps, narrated explainers | Check their pages |
 | Setup | You install it, with a large first download | Nothing to install, and they may be more polished |
 | Where they win | Hosted tools are one click in a browser, and their picking of moments has had more tuning and user feedback than ours | |
+
+Ask for a moment and clean it up in one go (on the interview above; `--cut` needs no AI model):
+
+```bash
+shortsflow clip interview.mp4 --count 1 --find "why open science matters" --cut "you know"
+# 1 clip, 21 s, picked because it "discusses the United Nations recognizing open science as a key pillar" (moment picked with Gemini)
+# --cut removed 5 spans (1.8 s)
+```
 
 Our own moment-picking numbers, with their weak spots, are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
