@@ -1,14 +1,14 @@
-name: Weekly Case Explainer
+name: Daily Case Explainer
 
-# One short sourced explainer a week, kept as a workflow artifact for review. Nothing is posted.
-# The topic comes from topics/case_weekly.txt (one "topic | link" per line); the week number picks the line.
+# One short sourced explainer a day (the file keeps its old name), kept as a workflow artifact for review. Nothing is posted.
+# The topic comes from topics/case_weekly.txt (one "topic | link" per line); the day of the year picks the line.
 on:
   schedule:
-    - cron: '17 15 * * 3'   # Wednesdays
+    - cron: '17 15 * * *'   # once a day
   workflow_dispatch:
     inputs:
       line:
-        description: 'Line number in topics/case_weekly.txt (empty = by week number)'
+        description: 'Line number in topics/case_weekly.txt (empty = by day of the year)'
         required: false
         default: ''
 
@@ -54,7 +54,7 @@ jobs:
       run: |
         n=$(grep -c '|' topics/case_weekly.txt)
         line="${{ github.event.inputs.line }}"
-        if [ -z "$line" ]; then line=$(( $(date +%V | sed 's/^0//') % n + 1 )); fi
+        if [ -z "$line" ]; then line=$(( $(date +%j | sed 's/^0*//') % n + 1 )); fi
         row=$(grep '|' topics/case_weekly.txt | sed -n "${line}p")
         echo "topic=$(echo "$row" | cut -d'|' -f1 | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
         echo "link=$(echo "$row" | cut -d'|' -f2 | sed 's/^ *//;s/ *$//')" >> "$GITHUB_OUTPUT"
@@ -76,4 +76,4 @@ jobs:
           sessions/weekly_case/case_*.mp4
           sessions/weekly_case/script.json
           sessions/weekly_case/decisions.md
-        retention-days: 28
+        retention-days: 7

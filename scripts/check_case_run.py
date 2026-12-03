@@ -1,4 +1,4 @@
-"""Gate for a finished case run (used by the weekly workflow): exit 1 unless the run is safe to keep.
+"""Gate for a finished case run (used by the daily explainer workflow): exit 1 unless the run is safe to keep.
 
     python scripts/check_case_run.py RUN_FOLDER [--min-seconds 20]
 

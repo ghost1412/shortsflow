@@ -4,6 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
+- The case explainer workflow now runs once a day instead of once a week (artifact for review, kept 7 days; nothing is posted), and installs the Cairo and Pango libraries it needs.
 - Highlights video: it now opens with a short teaser of its strongest line by default (not with `--tighten`); `--highlights cold_open=off` turns it off on the command line; the browser app has no off switch for it yet. Shorts and clips are unchanged: `--cold_open` is still opt-in there. Options of the highlights video go through one `--highlights KEY=VALUE` flag.
 - `shortsflow mcp` starts the MCP server for Claude Desktop, Cursor and other assistants; it is now part of the pip package (it used to need a git checkout), and renders run in the ShortsFlow workspace.
 - `shortsflow clip sample` clips the 10 MB public-domain sample with the small speech model, for a quick first run.
