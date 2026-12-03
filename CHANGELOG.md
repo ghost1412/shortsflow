@@ -4,7 +4,7 @@ Release notes for the `shortsflow` package and the Windows installer. Newest fir
 
 ## Unreleased
 
-- Highlights video: it now opens with a short teaser of its strongest line by default (not with `--tighten`); `--highlights cold_open=off` (or clearing the Cold open box in the app) turns it off. Shorts and clips are unchanged: `--cold_open` is still opt-in there. Options of the highlights video go through one `--highlights KEY=VALUE` flag.
+- Highlights video: it now opens with a short teaser of its strongest line by default (not with `--tighten`); `--highlights cold_open=off` turns it off on the command line; the browser app has no off switch for it yet. Shorts and clips are unchanged: `--cold_open` is still opt-in there. Options of the highlights video go through one `--highlights KEY=VALUE` flag.
 - `shortsflow mcp` starts the MCP server for Claude Desktop, Cursor and other assistants; it is now part of the pip package (it used to need a git checkout), and renders run in the ShortsFlow workspace.
 - `shortsflow clip sample` clips the 10 MB public-domain sample with the small speech model, for a quick first run.
 - Case explainer: a caption now stops at a comma and holds at most four words (it was five, and could end mid-phrase); an abbreviation such as "Gen." no longer counts as the end of a sentence.

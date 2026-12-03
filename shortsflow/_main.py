@@ -338,6 +338,10 @@ def build_parser():
 def parse_args():
     parser = build_parser()
     args = parser.parse_args()
+    if "help" in (args.highlights or []):
+        from engine.highlights_options import HIGHLIGHTS
+        print(HIGHLIGHTS.describe())
+        raise SystemExit(0)
     if args.target_duration is None:      # a highlights video of 30 seconds is not a highlights video
         args.target_duration = 180 if args.extract_mode == "long" else 30
     if getattr(args, "recap_like", None):

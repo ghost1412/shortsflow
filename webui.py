@@ -989,8 +989,6 @@ def quick_clip(url, upload, clip_count, captions, caption_style="HORMOZI", use_b
             cmd += ["--reel_captions"]
         if cold_open:
             cmd += ["--cold_open"]
-        else:
-            cmd += ["--highlights", "cold_open=off"]       # the highlights video opens with a teaser by default; the box is how the app turns it off
         cmd += web_args.template_args(visual_template, intro_animation, outro_animation, tpl_speaker, tpl_role, tpl_show, tpl_handle, tpl_headline, tpl_cta)
     else:
         cmd = [*_pipeline_cmd(), "--source_video", source, "--extract_mode", "shorts",
@@ -1826,7 +1824,7 @@ def build_ui():
                                 q_filler_file = gr.File(label="Footage for the bottom half (optional)", file_types=["video"], type="filepath")
                                 q_broll = gr.Checkbox(label="Stock cutaways on key words (B-roll)", info="A short stock clip over the upper part of the picture when a thing like \"money\" or \"car\" is said. Needs a free Pexels key (PEXELS_API_KEY) or clips in assets/backgrounds/local; otherwise nothing is added.")
                                 q_zoom = gr.Checkbox(label="Zoom in on key moments", info="A subtle punch-in on numbers and strong words. Needs animated captions; skipped with the satisfying-video layout.")
-                                q_cold = gr.Checkbox(label="Start with the best line (cold open)", info="The strongest sentence of each clip plays first as a 2-6 second teaser, then the clip starts from the beginning.")
+                                q_cold = gr.Checkbox(label="Start with the best line (cold open)", info="A highlights video always opens this way. The strongest sentence of each clip plays first as a 2-6 second teaser, then the clip starts from the beginning.")
                                 q_stats = gr.Checkbox(label="Show numbers big (pop-ups)", info="When a striking number like $200 or 73% is said, it appears big on screen. Needs animated captions.")
                             with gr.Accordion("Your brand: logo, @handle, end card", open=False):
                                 q_brand_on = gr.Checkbox(value=True, label="Add my brand to the shorts")
@@ -2128,7 +2126,7 @@ def build_ui():
                                 clip_hook = gr.Checkbox(label="Hook title overlay", info="Needs Remotion captions")
                                 clip_emoji = gr.Checkbox(label="Caption emoji", info="Needs Remotion captions")
                                 clip_zoom = gr.Checkbox(label="Auto zoom", info="Punch-in on key words; needs Remotion captions, skipped for the stacked satisfying-video picture")
-                                clip_cold = gr.Checkbox(label="Cold open", info="Strongest line first as a short teaser, then the clip (a highlights video too)")
+                                clip_cold = gr.Checkbox(label="Cold open", info="Strongest line first as a short teaser, then the clip. A highlights video opens this way even when unticked.")
                                 clip_stats = gr.Checkbox(label="Number pop-ups", info="Striking numbers shown big when said; needs Remotion captions")
                             clip_filler = gr.File(label="Footage for the bottom half (for the clip-on-top picture)", file_types=["video"], type="filepath")
                             clip_spoken = gr.Dropdown(SPOKEN_CHOICES, value="en", label="Language spoken in the video")
