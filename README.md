@@ -16,10 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="demos/demo_podcast_cuts.gif" width="240" alt="A podcast clip made by ShortsFlow: a 9:16 crop that moves between the speakers, with word-by-word captions" />
-  &nbsp;&nbsp;
-  <img src="demos/demo_case_9x16.gif" width="240" alt="A case explainer made from one web page: an animated diagram over stock footage, a source chip and captions" />
-  <br/><sub><b>Clip it:</b> the 9:16 crop follows the faces and tries to cut to whoever is talking, with word-timed captions. &nbsp;|&nbsp; <b>Explain it:</b> one web page in, a narrated explainer with an animated diagram out (<code>--mode CASE</code>).</sub>
+  <img src="demos/hero_before_after.gif" width="520" alt="Left: an 11-minute two-person interview. Right: the 21-second vertical Short ShortsFlow made from it, with word-by-word captions and a crop that follows the speaker" />
+  <br/><sub>The crop follows the faces and tries to cut to whoever is talking (it can pick the wrong person). Clip from <a href="https://commons.wikimedia.org/wiki/File:Technoculture-on-EuroScientist_-9_Sabina_Lonelli.webm">Technoculture on EuroScientist #9, Sabina Leonelli</a> by Federica Bressan, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped and captioned.</sub>
 </p>
 
 ## Why ShortsFlow
@@ -38,6 +36,11 @@
 | Where they win | Hosted tools are one click in a browser, and their picking of moments has had more tuning and user feedback than ours | |
 
 Our own moment-picking numbers, with their weak spots, are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+<p align="center">
+  <img src="demos/demo_case_9x16.gif" width="240" alt="A case explainer made from one web page: an animated diagram over stock footage, a source chip and captions" />
+  <br/><sub><b>Explain it:</b> one web page in, a narrated explainer with an animated diagram out (<code>--mode CASE</code>).</sub>
+</p>
 
 <a name="try-it-in-two-minutes"></a>
 
