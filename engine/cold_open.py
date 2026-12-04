@@ -24,6 +24,8 @@ MAX_TOTAL = 59.9         # the pipeline keeps shorts under a minute
 TAIL = 0.15
 FIRST_WORDS = 4          # the timings of a line's first words are what the teaser is cut by ...
 NO_LENGTH = 0.04         # ... and a word "said" in less than this has no real timing: the line may start earlier than it says
+# a goodbye or a plug is no first line (a highlights video once opened on "Maybe we can meet again in another year ...")
+SIGN_OFF = re.compile(r"\b(thank(s| you)\b.*\b(for|so much|very much)|meet again|see you|next (time|episode)|subscribe|good ?bye|bye bye|thanks for (watching|listening))\b", re.I)
 
 
 def _default_score(text):
@@ -61,7 +63,7 @@ def pick_hook(words, duration, hint=None, score_fn=None, min_clip=MIN_CLIP, min_
             continue
         if e >= duration - 1.0:
             continue                                      # the clip's own last sentence: the viewer would hear it first and again as the ending
-        if len(text.split()) < 4 or _is_leadin(text, 6):
+        if len(text.split()) < 4 or _is_leadin(text, 6) or SIGN_OFF.search(text):
             continue
         if _points_back(text):
             continue                                      # the first thing heard cannot lean on something the viewer has not heard
