@@ -31,7 +31,7 @@ dependencies = [
   "supabase>=2.10,<3",
   "yt-dlp>=2026.8.19",
   "imageio-ffmpeg>=0.5",
-  "fastapi>=0.115,<1",
+  "fastapi>=0.115,<1", "opentelemetry-api<1.46",
   "uvicorn>=0.30,<1",
 ]
 
