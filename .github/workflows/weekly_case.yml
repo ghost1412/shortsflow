@@ -72,19 +72,27 @@ jobs:
         echo "topic=$(echo "$row" | cut -d'|' -f1 | sed 's/ *$//')" >> "$GITHUB_OUTPUT"
         echo "link=$(echo "$row" | cut -d'|' -f2 | sed 's/^ *//;s/ *$//')" >> "$GITHUB_OUTPUT"
 
-    - name: Make the explainer
+    - name: Make the explainer and check it (up to 3 attempts)
       if: steps.topic.outputs.topic != ''
       env:
         TOPIC: ${{ steps.topic.outputs.topic }}
         LINK: ${{ steps.topic.outputs.link }}
+      # a script varies from run to run: one unsupported sentence fails the check, and the next attempt usually passes.
+      # Only an attempt that passes is copied to sessions/weekly_case, so nothing that failed can be posted.
       run: |
-        python main.py --mode CASE --prompt "$TOPIC" --sources "$LINK" \
-          --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
-          --session_dir sessions/weekly_case --skip-upload
-
-    - name: Check the run (fails on an unverified script, dropped sentences or a short video)
-      if: steps.topic.outputs.topic != ''
-      run: python scripts/check_case_run.py sessions/weekly_case --min-seconds 20
+        for i in 1 2 3; do
+          dir="sessions/weekly_case_try$i"
+          python main.py --mode CASE --prompt "$TOPIC" --sources "$LINK" \
+            --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
+            --session_dir "$dir" --skip-upload || true
+          if python scripts/check_case_run.py "$dir" --min-seconds 20; then
+            cp -r "$dir" sessions/weekly_case
+            exit 0
+          fi
+          echo "::warning::Attempt $i did not pass the check"
+        done
+        echo "::error::No attempt passed the check: nothing is posted"
+        exit 1
 
     - name: Post to YouTube (public)
       if: steps.topic.outputs.topic != ''
@@ -108,7 +116,7 @@ jobs:
       with:
         name: weekly-case-explainer
         path: |
-          sessions/weekly_case/case_*.mp4
-          sessions/weekly_case/script.json
-          sessions/weekly_case/decisions.md
+          sessions/weekly_case*/case_*.mp4
+          sessions/weekly_case*/script.json
+          sessions/weekly_case*/decisions.md
         retention-days: 7
