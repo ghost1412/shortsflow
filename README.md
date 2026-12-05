@@ -87,7 +87,7 @@ No account or API key is needed to clip a video. If it saves you a subscription,
 | | What you get | Good to know |
 |---|---|---|
 | ✂️ **Shorts** | Suggested moments from a long video as 9:16 clips framed on faces. Options: animated captions, a cut to the speaker (it can still pick the wrong person), an opening on the strongest line, silences cut | You choose which to keep. Each clip gets a "worth a look" note when its opening, ending or silence stands out, with a one-click fix in the app |
-| 🎬 **Highlights video** | One video of the strongest moments it finds, in their original order, at about the length you choose; chapter titles, and with `--cold_open` a short teaser line first | Landscape, like the source |
+| 🎬 **Highlights video** | One video of the strongest moments it finds, in their original order, at about the length you choose; chapter titles, and a short teaser line first (`--highlights cold_open=off` to skip it) | Landscape, like the source |
 | 🌍 **Dubbing** | Your video in another language, with translated subtitles. It can give up to 4 speakers different voices, told apart by pitch | Computer voices: no voice cloning, no lip-sync. Similar voices can get mixed up |
 | 🧳 **Recaps** | Trips, weddings and events: a hook, title cards, a closing card and an itinerary, tall or wide | Can copy the pace of a reel you like |
 | 🎙️ **Voice cloning** | A voice-over in your own voice from a 10 to 30 second recording, in seven tones | Needs a local voice server. Your voice, or a consenting person's |
@@ -132,7 +132,7 @@ Prefer a terminal? `shortsflow clip interview.mp4 --captions`. There is also Doc
 
 Without an AI key, the picker's suggestions often differ from what a person would choose, so review them. [How we measure clip quality, with the weak spots](docs/BENCHMARKS.md).
 
-The checks run offline on four public videos, with no render: picker recall@8 is 0.36 against moments labelled by an AI model (not by people), the speaker switch shows the right person for 61% of the talk on one saved interview clip and the wrong one for 0 s, and highlight reels have no weak openings. These sets are small, so read them as regression checks.
+The checks run offline on four public videos, with no render: without an AI key, only 36% of the reference moments are among the picker's top 8 suggestions (recall@8 0.36; the reference moments were labelled by an AI model, not by people), the speaker switch shows the right person for 61% of the talk on one saved interview clip and the wrong one for 0 s, and no highlight reel moment opens on a filler or half sentence (by our own opening rules). These sets are small, so read them as regression checks.
 
 ## Help and contributing
 
