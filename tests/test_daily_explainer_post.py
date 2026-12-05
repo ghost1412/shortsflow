@@ -51,3 +51,20 @@ def test_post_sends_the_title_sources_and_privacy(tmp_path):
 def test_only_a_passed_check_posts_in_the_workflow():
     text = open(os.path.join(ROOT, ".github", "workflows", "weekly_case.yml"), encoding="utf-8").read()
     assert text.index("check_case_run.py") < text.index("post_case_run.py") < text.index("pick_topic.py --add")
+
+
+def test_topic_falls_back_to_the_list_when_the_model_gives_nothing(tmp_path):
+    pick = _load("pick_topic")
+    answers = iter(["no json here", RuntimeError("quota"), "[]"])
+
+    def ask(prompt, **kw):
+        item = next(answers)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    assert pick.from_llm(set(), ask=ask) is None
+    listing = tmp_path / "list.txt"
+    listing.write_text("A | https://en.wikipedia.org/wiki/Tide\nB | https://en.wikipedia.org/wiki/Soap\n", encoding="utf-8")
+    assert pick.listed({"tide"}, str(listing)) == ("B", "https://en.wikipedia.org/wiki/Soap")
+    assert pick.listed({"tide", "soap"}, str(listing)) is None

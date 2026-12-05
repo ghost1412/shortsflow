@@ -64,11 +64,47 @@ def choose(suggestions, used, lookup=summary):
         page = lookup(article)
         # a real article (not a disambiguation page or a person's stub) with enough text to write from
         if not page or page.get("type") != "standard" or len(page.get("extract", "")) < 300:
+            print(f"[topic] no: {article} (missing, not an article, or too short)", file=sys.stderr)
             continue
         link = (page.get("content_urls", {}).get("desktop", {}) or {}).get("page", "")
         if not link or article_of(link) in used or is_sensitive(question + " " + page.get("extract", "")):
+            print(f"[topic] no: {article} (used before, or a sensitive subject)", file=sys.stderr)
             continue
         return question, link
+    return None
+
+
+def listed(used, path=os.path.join("topics", "case_weekly.txt")):
+    """The first unused (question, link) of the hand-written list: the fallback when the LLM gives nothing usable."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if "|" in line:
+            question, link = (part.strip() for part in line.split("|", 1))
+            if article_of(link) not in used:
+                return question, link
+    return None
+
+
+def from_llm(used, tries=3, ask=None, lookup=summary):
+    if ask is None:
+        from engine.script_gen import get_llm_response as ask
+    for n in range(tries):
+        try:
+            text = ask(PROMPT.format(used=", ".join(sorted(used)) or "none"), system_prompt="You reply with raw JSON only.", temperature=0.9)
+        except Exception as e:
+            print(f"[topic] attempt {n + 1}: the model did not answer: {e}")
+            continue
+        text = text if isinstance(text, str) else json.dumps(text)
+        suggestions = parse_suggestions(text)
+        if not suggestions:
+            print(f"[topic] attempt {n + 1}: no suggestions in the reply: {str(text)[:200]!r}")
+        picked = choose(suggestions, used, lookup)
+        if picked:
+            return picked
     return None
 
 
@@ -81,10 +117,10 @@ def main(argv=None):
     import contextlib
     used = used_articles()
     with contextlib.redirect_stdout(sys.stderr):      # the LLM helper logs to stdout; stdout is only the picked line
-        from engine.script_gen import get_llm_response
-        text = get_llm_response(PROMPT.format(used=", ".join(sorted(used)) or "none"),
-                                system_prompt="You reply with raw JSON only.", temperature=0.9)
-        picked = choose(parse_suggestions(text if isinstance(text, str) else json.dumps(text)), used)
+        picked = from_llm(used)
+        if not picked:
+            picked = listed(used)
+            print("[topic] falling back to topics/case_weekly.txt" if picked else "[topic] the hand-written list is used up too")
     if picked:
         print(f"{picked[0]} | {picked[1]}")
     return 0
