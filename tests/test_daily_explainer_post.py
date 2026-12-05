@@ -68,3 +68,11 @@ def test_topic_falls_back_to_the_list_when_the_model_gives_nothing(tmp_path):
     listing.write_text("A | https://en.wikipedia.org/wiki/Tide\nB | https://en.wikipedia.org/wiki/Soap\n", encoding="utf-8")
     assert pick.listed({"tide"}, str(listing)) == ("B", "https://en.wikipedia.org/wiki/Soap")
     assert pick.listed({"tide", "soap"}, str(listing)) is None
+
+
+def test_the_same_question_is_not_asked_again_under_another_article():
+    pick = _load("pick_topic")
+    earlier = ["Why does the sky appear blue during the day?"]
+    assert pick.asked_before("Why is the sky blue?", earlier)
+    assert not pick.asked_before("Why is the sunset red?", earlier)
+    assert not pick.asked_before("How do tides work?", earlier)

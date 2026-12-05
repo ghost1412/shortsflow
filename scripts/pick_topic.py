@@ -29,6 +29,29 @@ def used_articles(path=USED):
     return {article_of(line.split("|", 1)[1]) for line in lines if "|" in line}
 
 
+_SMALL = {"how", "why", "does", "do", "is", "are", "the", "a", "an", "of", "in", "on", "to", "and", "it", "its", "work", "works", "happen", "form", "during"}
+
+
+def words(question):
+    """The words that say what a question is about (plural "s" dropped)."""
+    return {w.rstrip("s") for w in re.findall(r"[a-z]+", question.lower()) if w not in _SMALL}
+
+
+def used_questions(path=USED):
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return []
+    return [line.split("|", 1)[0].strip() for line in lines if "|" in line]
+
+
+def asked_before(question, earlier):
+    """True when an earlier question is about the same thing, whatever article answers it."""
+    new = words(question)
+    return any(new and len(new & words(old)) / len(new | words(old)) >= 0.5 for old in earlier)
+
+
 def article_of(link):
     return urllib.parse.unquote(link.strip().rsplit("/wiki/", 1)[-1]).replace("_", " ").lower()
 
@@ -55,11 +78,14 @@ def summary(article, get=None):
         return None
 
 
-def choose(suggestions, used, lookup=summary):
+def choose(suggestions, used, lookup=summary, asked=()):
     """The first good (question, link), or None."""
     from engine.news_feed import is_sensitive
     for question, article in suggestions:
         if not question or not article or "|" in question or len(question) > 90:
+            continue
+        if asked_before(question, asked):
+            print(f"[topic] no: {question} (asked before)", file=sys.stderr)
             continue
         page = lookup(article)
         # a real article (not a disambiguation page or a person's stub) with enough text to write from
@@ -89,7 +115,7 @@ def listed(used, path=os.path.join("topics", "case_weekly.txt")):
     return None
 
 
-def from_llm(used, tries=3, ask=None, lookup=summary):
+def from_llm(used, tries=3, ask=None, lookup=summary, asked=()):
     if ask is None:
         from engine.script_gen import get_llm_response as ask
     for n in range(tries):
@@ -102,7 +128,7 @@ def from_llm(used, tries=3, ask=None, lookup=summary):
         suggestions = parse_suggestions(text)
         if not suggestions:
             print(f"[topic] attempt {n + 1}: no suggestions in the reply: {str(text)[:200]!r}")
-        picked = choose(suggestions, used, lookup)
+        picked = choose(suggestions, used, lookup, asked)
         if picked:
             return picked
     return None
@@ -117,7 +143,7 @@ def main(argv=None):
     import contextlib
     used = used_articles()
     with contextlib.redirect_stdout(sys.stderr):      # the LLM helper logs to stdout; stdout is only the picked line
-        picked = from_llm(used)
+        picked = from_llm(used, asked=used_questions())
         if not picked:
             picked = listed(used)
             print("[topic] falling back to topics/case_weekly.txt" if picked else "[topic] the hand-written list is used up too")
