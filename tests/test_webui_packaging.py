@@ -163,6 +163,7 @@ def test_highlights_length_has_no_upper_limit_and_survives_an_empty_box(monkeypa
 
 
 def test_highlights_teaser_box_switches_the_default_teaser_off(monkeypatch, tmp_path):
+    pytest.importorskip("gradio")
     import webui
     seen = []
     monkeypatch.setattr(webui, "_stream_clip", lambda cmd, *a, **k: iter(seen.append(cmd) or []))
