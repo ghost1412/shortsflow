@@ -91,7 +91,7 @@ def test_recap_and_start_here_inputs_end_with_the_provider():
     import ast
     src = open(os.path.join(os.path.dirname(__file__), "..", "webui.py"), encoding="utf-8").read()
     fns = {n.name: [a.arg for a in n.args.args] for n in ast.parse(src).body if isinstance(n, ast.FunctionDef)}
-    assert fns["trip_recap"][-1] == "review_first" and fns["trip_recap"][-2] == "like" and fns["trip_recap"][-3] == "paths" and fns["trip_recap"][-4] == "tpl_cta" and fns["trip_recap"][-13] == "font" and fns["trip_recap"][-14] == "steps" and fns["trip_recap"][-15] == "llm_provider" and fns["quick_clip"][-15] == "llm_provider" and fns["quick_clip"][-5] == "shape"
+    assert fns["trip_recap"][-1] == "review_first" and fns["trip_recap"][-2] == "like" and fns["trip_recap"][-3] == "paths" and fns["trip_recap"][-4] == "tpl_cta" and fns["trip_recap"][-13] == "font" and fns["trip_recap"][-14] == "steps" and fns["trip_recap"][-15] == "llm_provider" and fns["quick_clip"][-16] == "llm_provider" and fns["quick_clip"][-6] == "shape"
     assert "t_lines, t_open_result, t_llm, t_steps, t_font, *t_look_ctl, t_paths, t_like, t_review]" in src
 
 

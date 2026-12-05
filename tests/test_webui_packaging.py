@@ -160,3 +160,13 @@ def test_highlights_length_has_no_upper_limit_and_survives_an_empty_box(monkeypa
     for given, expected in ((90, "5400"), (None, "240"), (0, "60")):
         list(webui.quick_clip("https://example.com/v", None, 3, False, "HORMOZI", False, mode="long", minutes=given))
         assert seen["cmd"][seen["cmd"].index("--target_duration") + 1] == expected
+
+
+def test_highlights_teaser_box_switches_the_default_teaser_off(monkeypatch, tmp_path):
+    import webui
+    seen = []
+    monkeypatch.setattr(webui, "_stream_clip", lambda cmd, *a, **k: iter(seen.append(cmd) or []))
+    monkeypatch.setattr(webui, "_new_run", lambda *a, **k: str(tmp_path), raising=False)
+    list(webui.quick_clip("https://example.com/v", None, 3, False, "HORMOZI", False, mode="long", minutes=3, reel_teaser=False))
+    list(webui.quick_clip("https://example.com/v", None, 3, False, "HORMOZI", False, mode="long", minutes=3))
+    assert "cold_open=off" in seen[0] and "cold_open=off" not in seen[1]

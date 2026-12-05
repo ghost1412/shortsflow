@@ -960,7 +960,7 @@ def quick_clip(url, upload, clip_count, captions, caption_style="HORMOZI", use_b
                auto_edit="none", edit_strength="medium", stat_pops=False, length=30, moments="", about="", visual=False, reuse="", reuse_all="all", drive="", enhance=False, grade="default",
                game=False, game_mix="0.5", caption_position="default", caption_size="default", game_framing="auto", llm_provider="auto",
                visual_template="none", intro_animation="none", outro_animation="none",
-               tpl_speaker="", tpl_role="", tpl_show="", tpl_handle="", tpl_headline="", tpl_cta="", shape="9:16", plan_first=False, between="", picture="auto", join_reel=False):
+               tpl_speaker="", tpl_role="", tpl_show="", tpl_handle="", tpl_headline="", tpl_cta="", shape="9:16", plan_first=False, between="", picture="auto", join_reel=False, reel_teaser=True):
     """The beginner flow: a video in, shorts out, with plain-language progress instead of a raw log.
     Yields (status, log, cards): `cards` feeds the review screen."""
     import time
@@ -989,6 +989,8 @@ def quick_clip(url, upload, clip_count, captions, caption_style="HORMOZI", use_b
             cmd += ["--reel_captions"]
         if cold_open:
             cmd += ["--cold_open"]
+        elif not reel_teaser:
+            cmd += ["--highlights", "cold_open=off"]
         cmd += web_args.template_args(visual_template, intro_animation, outro_animation, tpl_speaker, tpl_role, tpl_show, tpl_handle, tpl_headline, tpl_cta)
     else:
         cmd = [*_pipeline_cmd(), "--source_video", source, "--extract_mode", "shorts",
@@ -1759,6 +1761,8 @@ def build_ui():
                                                  info="The aim for each short. Clips end at the end of a sentence, so they can be a few seconds longer or shorter.")
                         q_minutes = gr.Number(value=4, minimum=1, precision=0, label="Highlights video length (minutes)", visible=False,
                                               info="No limit, but never longer than your video. Long reels take longer to make and the file gets big (about 2 GB for 15 minutes).")
+                        q_teaser = gr.Checkbox(value=True, label="Start the highlights video with a teaser", visible=False,
+                                               info="Its strongest line plays first, then the video from the start.")
                         with gr.Row():
                             q_kind = gr.Dropdown(kind_choices_with_none(), value="", label="What kind of video is it? (optional)",
                                               info="Fills in the edit style, game mode, picture, template and captions in one go. You can change each one under Advanced.")
@@ -2052,8 +2056,8 @@ def build_ui():
                         q_log = gr.Textbox(label="Full log", lines=14, max_lines=14, autoscroll=True)
                 q_style.change(style_preview, q_style, q_style_img)
                 q_kind.change(apply_kind, q_kind, [q_edit, q_game, q_picture, q_look[0], q_style, q_kind_note])
-                q_mode.change(lambda m: (gr.update(visible=m == "shorts"), gr.update(visible=m == "shorts"), gr.update(visible=m == "long")),
-                              q_mode, [q_count, q_length, q_minutes])
+                q_mode.change(lambda m: (gr.update(visible=m == "shorts"), gr.update(visible=m == "shorts"), gr.update(visible=m == "long"), gr.update(visible=m == "long")),
+                              q_mode, [q_count, q_length, q_minutes, q_teaser])
                 brand_form = [q_handle, q_endcard, q_color, q_pos, q_logo, q_brand_msg]
                 q_brand_save.click(save_brand, [q_logo, q_handle, q_endcard, q_color, q_pos], q_brand_msg)
                 q_brand_clear.click(clear_brand, None, brand_form)
@@ -2072,7 +2076,7 @@ def build_ui():
                                                   *q_look[:9]], [q_tpl_msg, q_edit])
                 q_run = q_btn.click(quick_clip, [q_url, q_upload, q_count, q_captions, q_style, q_brand_on, q_logo, q_handle, q_endcard, q_color, q_pos, q_mode, q_minutes, q_find, q_cut, q_spoken, q_caption_lang,
                              q_clean, q_hook, q_emoji, q_filler, q_filler_file, q_broll, q_zoom, q_cold, q_edit, q_edit_strength, q_stats, q_length, q_moments, q_about, q_visual, q_reuse, q_reuse_all, q_drive, q_enhance, q_grade,
-                             q_game, q_game_mix, q_cap_pos, q_cap_size, q_game_frame, q_llm, *q_look, q_plan_first, q_between, q_picture, q_join],
+                             q_game, q_game_mix, q_cap_pos, q_cap_size, q_game_frame, q_llm, *q_look, q_plan_first, q_between, q_picture, q_join, q_teaser],
                             [q_status, q_log, q_cards]).then(load_plan, None, q_plan).then(projects_update, None, [q_projects, q_proj_paths, q_proj_title]).then(
                     lambda: gr.update(visible=False), None, q_stop)
                 q_btn.click(lambda: gr.update(visible=True), None, q_stop)
