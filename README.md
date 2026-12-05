@@ -43,6 +43,18 @@ shortsflow clip interview.mp4 --count 1 --find "why open science matters" --cut 
 # --cut removed 5 spans (1.8 s)
 ```
 
+A highlights video from the same interview (titles written with Gemini):
+
+```bash
+shortsflow run --source_video interview.mp4 --extract_mode long --target_duration 180 --reel_captions --use_remotion
+# a 2:50 video that opens on the teaser "There is something that I had never thought about."
+# chapters for the description:
+#   0:00 Movement in open access publishing
+#   1:03 Open science and research assessment
+#   1:44 History of the open science movement
+#   2:12 UN support for open science
+```
+
 Our own moment-picking numbers, with their weak spots, are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 <p align="center">
