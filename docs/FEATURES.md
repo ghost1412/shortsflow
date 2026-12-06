@@ -8,7 +8,7 @@
 > **[Demo page](https://ghost1412.github.io/shortsflow/)** · one-click installer for Windows; Mac, Linux and Docker use the options below.
 
 <div align="center">
-  <img src="../demos/demo_podcast_cuts.gif" width="260" alt="A podcast clip made by ShortsFlow: a 9:16 crop that moves between the speakers, with word-by-word captions" />
+  <img src="../demos/hero_before_after.gif" width="440" alt="Left: an 11-minute interview. Right: the 21-second vertical clip ShortsFlow made from it, with word-by-word captions and a crop that follows the speaker" /><br/><sub>Clip from <a href="https://commons.wikimedia.org/wiki/File:Technoculture-on-EuroScientist_-9_Sabina_Lonelli.webm">Technoculture on EuroScientist #9, Sabina Leonelli</a> by Federica Bressan, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped and captioned.</sub>
   <br/>
   <sub>A real run: the 9:16 crop moves between the speakers, with word-timed captions. It tries to cut to whoever is talking and can pick the wrong person. <code>shortsflow clip interview.mp4 --captions</code></sub>
 </div>
