@@ -114,7 +114,7 @@ def test_narration_duration_falls_back_to_last_word_then_stops(monkeypatch, tmp_
 
 @pytest.mark.parametrize("raw,want", [
     ("slow—and steady", "slow, and steady"), ("open 24/7", "open 24 7"), ("Q&A and 5+3", "Q and A and 5 plus 3"),
-    ("don’t stop…", "don't stop..."), ("costs £500", "costs £500"), ("1990–1995", "1990-1995"), ("3×4", "3 4"),
+    ("don’t stop…", "don't stop..."), ("costs £500", "costs £500"), ("1990–1995", "1990-1995"), ("3×4", "3 times 4"),
     ("100°C or 90° now", "100 degrees Celsius or 90 degrees now"), ("I ❤️ it", "I it"), ("hi \U0001F600 there", "hi there"),
 ])
 def test_clean_for_tts_glues_and_loses_nothing(raw, want):

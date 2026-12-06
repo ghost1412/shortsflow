@@ -22,6 +22,14 @@ def clean_for_tts(text):
     text = re.sub(r'\(\s*\)', '', text)
     text = re.sub(r'\s+', ' ', text).strip()
     
+    # 3a. Science notation the filter below would mangle: "5.1 × 10⁻³¹ m²" lost its × and its minus ("5.1 10³¹ m²"), a wrong number
+    text = re.sub("[  -   ]", " ", text)
+    text = re.sub("(\\d[\\d,.]*)\\s*[×x]\\s*10\\s*([⁻−-]?)([⁰¹²³⁴-⁹]+)",
+                  lambda m: f"{m.group(1)} times ten to the power of {'minus ' if m.group(2) else ''}"
+                            + m.group(3).translate(str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")), text)
+    text = re.sub("(?<=\\d)\\s*×\\s*(?=\\d)", " times ", text)
+    text = re.sub("(?<=[A-Za-z])²", " squared", text)
+    text = re.sub("(?<=[A-Za-z])³", " cubed", text)
     # 3b. Typographic marks the filter below would delete ("don’t" -> "dont", "Q&A" -> "QA", "100°C" -> "100C")
     text = re.sub("[\u2018\u2019`]", "'", text)
     text = re.sub("[\u201c\u201d]", '"', text).replace("\u2026", "...")
