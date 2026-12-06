@@ -83,7 +83,7 @@ jobs:
         for i in 1 2 3; do
           dir="sessions/weekly_case_try$i"
           python main.py --mode CASE --prompt "$TOPIC" --sources "$LINK" \
-            --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
+            --case template=explainer --case length=short --case formats=9:16 --case manim=off --case story_review=off --case narrator=standard \
             --session_dir "$dir" --skip-upload || true
           if python scripts/check_case_run.py "$dir" --min-seconds 20; then
             cp -r "$dir" sessions/weekly_case
