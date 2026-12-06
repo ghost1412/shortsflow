@@ -19,6 +19,22 @@ def pick_link(files, want_width=1280):
     return min(sized, key=lambda f: (abs(int(f["width"]) - want_width), int(f["width"]) < want_width))["link"]
 
 
+_SMALL = {"a", "an", "the", "of", "in", "on", "at", "to", "and", "with", "over", "for", "by", "from", "view", "close", "up", "shot", "slow", "motion", "video", "stock"}
+
+
+def _stem(word):
+    return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+
+def relevance(query, page_url):
+    """How many of the query's content words appear in a Pexels page address ("blue-sky-over-a-field-3195394"): 0 means the clip is
+    probably about something else (a portrait found for "history", an ocean for "air")."""
+    want = {_stem(w) for w in re.findall(r"[a-z]+", str(query).lower()) if w not in _SMALL}
+    slug = str(page_url).rstrip("/").rsplit("/", 1)[-1]
+    have = {_stem(w) for w in re.findall(r"[a-z]+", slug.lower())}
+    return len(want & have)
+
+
 def cache_path(cache_dir, query, orientation):
     key = hashlib.sha1(f"{query.lower().strip()}|{orientation}".encode("utf-8")).hexdigest()[:10]
     slug = re.sub(r"[^a-z0-9]+", "_", query.lower()).strip("_")[:30]
@@ -46,6 +62,10 @@ def fetch(query, cache_dir, orientation="landscape", api_key=None, get=None, max
                 headers={"Authorization": api_key}, timeout=20)
         r.raise_for_status()
         videos = [v for v in r.json().get("videos", []) if 4 <= float(v.get("duration") or 0) <= max_seconds]
+        # the best match first; a clip whose page address shares no word with the search is left out (a plain background beats an unrelated picture)
+        videos = [v for score, _, v in sorted(((relevance(query, v.get("url", "")), i, v) for i, v in enumerate(videos)), key=lambda x: (-x[0], x[1])) if score > 0]
+        if not videos:
+            print(f"[Log] Stock footage: no clip fits '{query}'; the section keeps its plain background.")
         for v in videos:
             link = pick_link(v.get("video_files"), 1280 if orientation == "landscape" else 720)
             if not link:

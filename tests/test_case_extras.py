@@ -27,7 +27,7 @@ def test_fetch_needs_a_key_and_uses_the_cache(tmp_path, monkeypatch):
     def get(url, **kw):
         calls.append(url)
         if "search" in url:
-            return R({"videos": [{"duration": 12, "video_files": [{"link": "https://v/1.mp4", "width": 1280}]}]})
+            return R({"videos": [{"duration": 12, "url": "https://www.pexels.com/video/ships-at-sea-123/", "video_files": [{"link": "https://v/1.mp4", "width": 1280}]}]})
         return R(content=b"video")
     path, secs = case_footage.fetch("ships", str(tmp_path), api_key="k", get=get)
     assert secs == 12.0 and open(path, "rb").read() == b"video"
@@ -170,3 +170,30 @@ def test_the_fallback_voice_is_used_for_the_rest_after_one_elevenlabs_failure(tm
     script = {"sections": [{"title": "A", "narration": "one"}, {"title": "B", "narration": "two"}, {"title": "C", "narration": "three"}]}
     cr.speak_sections(script, str(tmp_path), provider="elevenlabs")
     assert len(tried) == 1 and providers == ["edgetts", "edgetts", "edgetts"]
+
+
+def test_footage_prefers_the_clip_about_the_search_and_skips_unrelated_ones(tmp_path):
+    asked = []
+
+    class R:
+        def __init__(self, data=None, content=b""):
+            self._d, self.content = data, content
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._d
+
+    def video(slug, link):
+        return {"duration": 10, "url": f"https://www.pexels.com/video/{slug}/", "video_files": [{"link": link, "width": 1280}]}
+
+    def get(url, **kw):
+        asked.append(url)
+        if "search" in url:
+            return R({"videos": [video("young-man-portrait-9", "https://v/portrait.mp4"), video("blue-sky-over-a-field-7", "https://v/sky.mp4")]})
+        return R(content=url.encode())
+    path, _ = case_footage.fetch("blue sky", str(tmp_path), api_key="k", get=get)
+    assert open(path, "rb").read() == b"https://v/sky.mp4"               # the second result fits the words, the first does not
+    assert case_footage.relevance("light scattering air", "https://www.pexels.com/video/ocean-waves-1/") == 0
+    assert case_footage.fetch("history books", str(tmp_path / "x"), api_key="k", get=lambda u, **k: R({"videos": [video("sunset-beach-3", "https://v/b.mp4")]}) if "search" in u else R(content=b"v")) is None
