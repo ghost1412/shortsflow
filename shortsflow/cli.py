@@ -5,7 +5,7 @@
     shortsflow doctor --report          the same as a block to paste into a bug report (no keys, no folder names)
     shortsflow clip VIDEO_OR_URL        cut a long video into vertical shorts (no API key needed; --count N, --captions)
     shortsflow mcp                      the MCP server (stdio) for Claude Desktop, Cursor and other assistants
-    shortsflow clip sample              try it on a 10 MB public-domain sample (small speech model, quick first run)
+    shortsflow clip sample              try it on a 10 MB public-domain sample (small speech model; about 7 minutes with a GPU)
     shortsflow clip A.mp4 B.mp4 | FOLDER   several videos in turn, with a summary table; --watch FOLDER clips new files as they appear
     shortsflow webui [--open]           browser app: paste a link or upload a video, press one button (needs `pip install "shortsflow[webui]"`)
     shortsflow api                      REST API on :8080 (SHORTSFLOW_API_KEY recommended)
@@ -80,7 +80,7 @@ def clip_plan(rest, base_dir=None):
         from shortsflow.sample import SAMPLE_URL
         inputs = [SAMPLE_URL]
         os.environ.setdefault("SHORTSFLOW_WHISPER_MODEL", "base")
-        print("[shortsflow] Sample: a 2-minute public-domain NASA excerpt (about 10 MB, downloaded now), clipped with the small 'base' speech model for speed.")
+        print("[shortsflow] Sample: a 2-minute public-domain NASA excerpt (about 10 MB, downloaded now), clipped with the small 'base' speech model for speed. This takes a few minutes.")
     common = _clip_common(ns, extra)
     if ns.watch:
         folder = resolve(ns.watch)

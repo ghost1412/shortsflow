@@ -74,7 +74,7 @@ Our own moment-picking numbers, with their weak spots, are in [docs/BENCHMARKS.m
 pip install "shortsflow[clip]"
 shortsflow doctor              # "FIX" is needed to clip; "optional" adds features
 shortsflow clip my_video.mp4   # vertical clips with plain captions
-shortsflow clip sample         # no video yet? try the 10 MB public-domain sample
+shortsflow clip sample         # no video yet? try the 10 MB public-domain sample (3 clips in about 7 minutes on our test PC with an NVIDIA GPU)
 ```
 
 **The look of the demo:** animated captions (these need [Node.js](https://nodejs.org) 18+), and a crop that tries to cut to whoever speaks (`--layout auto`; it can pick the wrong person):
