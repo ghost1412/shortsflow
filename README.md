@@ -20,6 +20,8 @@
   <br/><sub>The crop follows the faces and tries to cut to whoever is talking (it can pick the wrong person). Clip from <a href="https://commons.wikimedia.org/wiki/File:Technoculture-on-EuroScientist_-9_Sabina_Lonelli.webm">Technoculture on EuroScientist #9, Sabina Leonelli</a> by Federica Bressan, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped and captioned.</sub>
 </p>
 
+<p align="center"><b>Try it:</b> <a href="https://github.com/ghost1412/shortsflow/releases/latest/download/ShortsFlow-Setup.exe">Windows installer</a>, or <code>pip install "shortsflow[clip]"</code> then <code>shortsflow clip sample</code> (a 10 MB public-domain video, about 7 minutes with a GPU).<br/>If it saves you a subscription, a &#11088; helps other people find it.</p>
+
 ## Why ShortsFlow
 
 | | ShortsFlow | Hosted clippers (Opus Clip, Klap, Vizard) |
