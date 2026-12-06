@@ -2,9 +2,9 @@
 
 Post from your own accounts. Edit freely - keep the honest tone; HN and Reddit punish hype.
 Best timing: Show HN on a weekday morning US Eastern; stay around for the first 2 hours to answer comments.
-Drafts last checked against the code on 2026-11-28. Check them again before posting: the tool changes quickly.
+Drafts last checked against the code on 2026-12-07 (release 0.10.1 is out: PyPI, GitHub release, installer, Docker). Check them again before posting: the tool changes quickly.
 
-## Release notes draft (everything since 0.9.5)
+## Release notes draft (everything since 0.9.5; the release notes of 0.10.0 and 0.10.1 are in CHANGELOG.md and on the GitHub release page)
 
 A short version of the long "Unreleased" part of the changelog, for the release page. Check each line against the changelog before using it. Releasing is your decision.
 
@@ -16,7 +16,7 @@ A short version of the long "Unreleased" part of the changelog, for the release 
 
 ## Before you post (checklist)
 
-- [ ] **The release people will download has the fixes in the changelog's "Unreleased" section.** 0.9.5 does not: among other things, its speaker switching often shows the silent listener
+- [x] **The release people will download has the fixes in the changelog** (0.10.1, 2026-12-07; the changelog's "Unreleased" section is empty). 0.9.5 did not: among other things, its speaker switching often shows the silent listener
 - [ ] `pip install shortsflow` works in a fresh environment; `shortsflow doctor` shows no missing required item; `shortsflow clip some_video.mp4` makes shorts with no keys
 - [ ] The Windows installer (on the latest GitHub release) has been run end to end on a PC that is not yours (or a fresh VM) and made a short; mention the SmartScreen "More info > Run anyway" step in your post
 - [ ] GHCR package `ghcr.io/ghost1412/shortsflow` is public and `docker run` starts the browser app
