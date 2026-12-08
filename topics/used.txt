@@ -3,3 +3,4 @@ How binary search finds an item by halving the work | https://en.wikipedia.org/w
 How does photosynthesis convert light into chemical energy? | https://en.wikipedia.org/wiki/Photosynthesis
 Why does the sky appear blue during the day? | https://en.wikipedia.org/wiki/Rayleigh_scattering
 How does a solar eclipse occur? | https://en.wikipedia.org/wiki/Solar_eclipse
+How does a quantum computer perform calculations? | https://en.wikipedia.org/wiki/Quantum_computing
