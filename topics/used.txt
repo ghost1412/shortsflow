@@ -4,3 +4,4 @@ How does photosynthesis convert light into chemical energy? | https://en.wikiped
 Why does the sky appear blue during the day? | https://en.wikipedia.org/wiki/Rayleigh_scattering
 How does a solar eclipse occur? | https://en.wikipedia.org/wiki/Solar_eclipse
 How does a quantum computer perform calculations? | https://en.wikipedia.org/wiki/Quantum_computing
+How does a blockchain work? | https://en.wikipedia.org/wiki/Blockchain
