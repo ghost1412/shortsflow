@@ -6,3 +6,4 @@ How does a solar eclipse occur? | https://en.wikipedia.org/wiki/Solar_eclipse
 How does a quantum computer perform calculations? | https://en.wikipedia.org/wiki/Quantum_computing
 How does a blockchain work? | https://en.wikipedia.org/wiki/Blockchain
 Why do we see a rainbow after rain? | https://en.wikipedia.org/wiki/Rainbow
+Why does water expand when it freezes? | https://en.wikipedia.org/wiki/Water
