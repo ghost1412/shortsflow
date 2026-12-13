@@ -8,3 +8,4 @@ How does a blockchain work? | https://en.wikipedia.org/wiki/Blockchain
 Why do we see a rainbow after rain? | https://en.wikipedia.org/wiki/Rainbow
 Why does water expand when it freezes? | https://en.wikipedia.org/wiki/Water
 How does a laser produce coherent light? | https://en.wikipedia.org/wiki/Laser
+How does Hawking radiation work? | https://en.wikipedia.org/wiki/Hawking_radiation
