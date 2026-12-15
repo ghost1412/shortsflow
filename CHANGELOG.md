@@ -2,6 +2,12 @@
 
 Release notes for the `shortsflow` package and the Windows installer. Newest first.
 
+## Unreleased
+
+- Highlights video: it keeps the source's resolution and frame rate (up to 2160p and 60 fps) instead of always 1080p30.
+- Game recordings: `--highlights full` keeps all the play, so every mission is complete, and cuts only pause menus, loading and black screens; the pieces are joined without a second encode. A vision model finds the menus (Gemini when its key is set, so frames go to Google; else local Ollama).
+- Game Shorts: with `--visual_context`, moments that overlap a menu or loading screen are no longer picked.
+
 ## 0.10.1 (2026-12-07)
 
 - Voice and captions: scientific notation keeps its multiplication sign and its minus ("5.1 × 10⁻³¹" was read and captioned as "5.1 10³¹", a wrong number); it is now read as "5.1 times ten to the power of minus 31". "3×4" is read as "3 times 4".

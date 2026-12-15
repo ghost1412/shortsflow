@@ -116,7 +116,7 @@ def describe_gemini(frames, model, about="", timeout=90, key=None, prompt=None):
         return ""
     parts = [{"text": prompt or PROMPT.format(about=(f"The video is: {about}. " if about else ""))}]
     parts += [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(f).decode()}} for f in frames]
-    body = json.dumps({"contents": [{"parts": parts}], "generationConfig": {"temperature": 0, "maxOutputTokens": 300}}).encode()
+    body = json.dumps({"contents": [{"parts": parts}], "generationConfig": {"temperature": 0, "maxOutputTokens": 1500}}).encode()      # thinking counts: 300 cut lists short
     last = ""
     for name in ([model] if model and model not in GEMINI_MODELS else []) + list(GEMINI_MODELS):
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent", body,

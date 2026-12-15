@@ -170,6 +170,8 @@ def pick_moments(args, session_dir, source_url):
 
     from engine import timing
     timing.reset()
+    from engine.highlights_options import HIGHLIGHTS
+    full = args.extract_mode == "long" and HIGHLIGHTS.from_args(args)["full"]
     highlights, transcript_path, interest_points, silence_intervals = process_source_video(
         args.source_video, session_dir, mode=args.extract_mode, 
         clip_count=args.clip_count, target_duration=args.target_duration,
@@ -180,6 +182,7 @@ def pick_moments(args, session_dir, source_url):
         chapters_path=chapters_path, use_llm_scoring=True,
         find_query=getattr(args, 'find', None),
         keep_fillers=getattr(args, 'remove_fillers', False),
+        full=full,
         language=getattr(args, 'language', 'en'),
         snap=not getattr(args, 'no_snap', False),
         diversity=not getattr(args, 'no_diversity', False),
@@ -377,7 +380,8 @@ def finish_clips(args, session_dir, highlights, extracted_files, transcript_path
     if args.extract_mode == "long" and not getattr(args, "tighten", False) and not getattr(args, "mashup", False):
         from engine.highlights_options import HIGHLIGHTS
         try:
-            reel_cold_open = HIGHLIGHTS.from_args(args)["cold_open"]
+            options = HIGHLIGHTS.from_args(args)
+            reel_cold_open = options["cold_open"] and not options["full"]        # a teaser would re-encode the whole hour
         except Exception as e:
             print(f"[Warning] {e}")
     if (getattr(args, "cold_open", False) or reel_cold_open) and extracted_files:

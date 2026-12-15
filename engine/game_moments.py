@@ -231,7 +231,7 @@ def _motion_per_second(video_path):
     return [float(diffs[i * fps:(i + 1) * fps].mean()) for i in range(seconds)]
 
 
-def pick_game_moments(video_path, transcript_path, output_dir, clip_count=3, target_duration=30.0, story_share=0.5):
+def pick_game_moments(video_path, transcript_path, output_dir, clip_count=3, target_duration=30.0, story_share=0.5, look=False):
     """Highlights for a game video: a mix of story and action moments. Result: list of clip dicts (time order)."""
     import json
     with open(transcript_path, "r", encoding="utf-8") as f:
@@ -240,6 +240,10 @@ def pick_game_moments(video_path, transcript_path, output_dir, clip_count=3, tar
     wins = measure(video_path, segments, output_dir, length=length)
     total = wins[-1]["end"] if wins else 0.0
     skip = INTRO * total if total > 120 else 0.0
+    from engine.dead_screens import find
+    # a paused menu with a moving backdrop would count as action; finding it sends frames to the vision model, so only when allowed
+    dead = find(video_path, output_dir) if look else []
+    wins = [w for w in wins if not any(w["start"] < b and w["end"] > a for a, b in dead)]
     chosen = choose(wins, clip_count, story_share=story_share, min_gap=length, skip_before=skip)
     out = [to_highlight(w) for w in chosen]
     from engine import puzzle_variety as pv

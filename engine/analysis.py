@@ -1884,7 +1884,7 @@ def choose_from_pool(highlights, transcript_path, clip_count, min_duration, snap
     return ranked_pool[:clip_count] if len(highlights) > clip_count else highlights
 
 
-def process_source_video(video_path, output_dir, mode="shorts", clip_count=5, target_duration=None, min_duration=15, use_audio_detect=False, style=None, user_context=None, style_context=None, smart_crop=False, tighten=False, use_cache=False, chapters_path=None, use_llm_scoring=True, find_query=None, keep_fillers=False, language="en", snap=True, diversity=True, rerank=True, extra_signals=True, moments=None, visual_context=False, game=False, game_mix=0.5, window=None):
+def process_source_video(video_path, output_dir, mode="shorts", clip_count=5, target_duration=None, min_duration=15, use_audio_detect=False, style=None, user_context=None, style_context=None, smart_crop=False, tighten=False, use_cache=False, chapters_path=None, use_llm_scoring=True, find_query=None, keep_fillers=False, language="en", snap=True, diversity=True, rerank=True, extra_signals=True, moments=None, visual_context=False, game=False, game_mix=0.5, window=None, full=False):
     """`window` = (start, end) seconds: only moments inside it are returned (the picker over-requests, then keeps the best inside)."""
     if not os.path.exists(video_path):
         raise FileNotFoundError(f"Source video Not Found: {video_path}")
@@ -1896,6 +1896,17 @@ def process_source_video(video_path, output_dir, mode="shorts", clip_count=5, ta
         clip_count = min(max(clip_count * 6, 12), 40)       # the best moments of the whole video may lie outside the window
     transcript_path = transcribe_video(video_path, output_dir, keep_fillers=keep_fillers, language=language)
     _mark("transcription (cached or Whisper)")
+    if full and mode == "long":        # --highlights full: nothing is picked, only what is not play goes
+        from engine.dead_screens import find, kept
+        from engine.game_moments import story_title, text_in
+        with open(transcript_path, 'r', encoding='utf-8') as f:
+            segments = json.load(f).get('segments', [])
+        pieces = kept(probe_duration(video_path), find(video_path, output_dir))
+        highlights = [{"start": a, "end": b, "full": True, "hook_text": story_title(text_in(segments, a, b)) or "Gameplay",
+                       "viral_score": 50, "score": 50.0, "final_score": 50.0, "reason": "full play"} for a, b in pieces]
+        with open(os.path.join(output_dir, "highlights.json"), "w", encoding="utf-8") as f:
+            json.dump(highlights, f, indent=2)
+        return highlights, transcript_path, [], []
 
     # Load YouTube chapters if available
     chapters = []
@@ -1928,7 +1939,7 @@ def process_source_video(video_path, output_dir, mode="shorts", clip_count=5, ta
                 print(f"[Warning] Failed to load cached game moments: {e}")
         if highlights is None:
             highlights = pick_game_moments(video_path, transcript_path, output_dir, clip_count=clip_count,
-                                           target_duration=target_duration or 30, story_share=game_mix)
+                                           target_duration=target_duration or 30, story_share=game_mix, look=visual_context)
             if highlights:
                 try:
                     with open(game_cache, "w", encoding="utf-8") as f:

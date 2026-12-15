@@ -2,6 +2,7 @@ import json
 import os
 import numpy as np
 import random
+import re
 import subprocess
 import imageio_ffmpeg
 from moviepy import VideoFileClip, AudioFileClip, ColorClip, ImageClip, CompositeVideoClip, CompositeAudioClip, vfx, afx
@@ -2829,6 +2830,29 @@ def _overlay_on_long_video(video, codec, quality_params):
         print(f"[Warning] Template / covers skipped for the highlights video: {e}")
 
 
+def reel_quality(source_path):
+    """((width, height), fps) of the highlights video: 16:9 as tall as the source (1080 to 2160) and as fast (30 to 60)."""
+    height, fps = 1080, 30.0
+    try:
+        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-i", source_path], capture_output=True, text=True, errors="replace")
+        video = re.search(r"Video:.*", r.stderr).group(0)
+        height = min(2160, max(1080, int(re.search(r", (\d{2,5})x(\d{2,5})", video).group(2))))
+        fps = min(60.0, max(30.0, float(re.search(r"([\d.]+) fps", video).group(1))))
+    except (OSError, AttributeError, ValueError):
+        pass
+    return (round(height * 16 / 9 / 2) * 2, height // 2 * 2), fps
+
+
+def join_copy(paths, out):
+    """Join pieces cut with the same settings without re-encoding them."""
+    listing = out + ".list.txt"
+    with open(listing, "w", encoding="utf-8") as f:
+        f.writelines("file '{}'\n".format(os.path.abspath(p).replace("\\", "/").replace("'", "'\\''")) for p in paths)
+    r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0", "-i", listing, "-c", "copy",
+                        "-movflags", "+faststart", out], capture_output=True)
+    return r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 1000
+
+
 def segment_key(source_path, hi, **settings):
     """What a cut piece (temp_segments/seg_N.mp4) was made from: the source file, the start and end, and the settings that change the
     picture (layout, frame shape, ...). A cached piece is only reused when this matches, so a rerun with other moments or another
@@ -2911,6 +2935,10 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
     if mode != "long" and aspect_ratio != "9:16":
         print(f"[Log] Output shape {aspect_ratio} ({target_res[0]}x{target_res[1]}).")
     w, h = target_res
+    fps = 30
+    if mode == "long":
+        (w, h), fps = reel_quality(source_path)
+        print(f"[Log] Highlights video: {w}x{h} at {fps:g} fps (from the source).")
     
     scaling_alg = "lanczos+accurate_rnd+full_chroma_int" if use_superres else "lanczos"
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
@@ -2948,7 +2976,7 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
         seg_keys[i] = segment_key(source_path, hi, mode=mode, layout=layout, aspect=aspect_ratio, orientation=orientation,
                                   letterbox=letterbox_crop, filler=_filler_ident(filler_path), enhance=enhance, enhance_strength=enhance_strength,
                                   grade=video_filter, hq=use_hq, superres=use_superres, crop_points=_points_ident(interest_points),
-                                  editing=editing_style)
+                                  editing=editing_style, **({"size": (w, h), "fps": fps} if mode == "long" else {}))
         clip_keys[i] = final_clip_key(seg_keys[i], caption_style=caption_style, y=subtitle_y_pos, remotion=use_remotion,
                                       tighten=tighten_mode if silence_intervals else None, fillers=remove_fillers, aspect=aspect_ratio,
                                       template=_template_ident(), hook=os.getenv("SHORTSFLOW_HOOK_OVERLAY"), zoom=os.getenv("SHORTSFLOW_AUTO_ZOOM"),
@@ -3077,6 +3105,8 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
         target_preset = 'p6' if use_gpu else 'veryfast'
         # 🟢 UPGRADE: Ensure intermediate segments have high quality (constant quality / low crf)
         quality_flags = ['-rc', 'vbr', '-cq', '18', '-b:v', '0'] if use_gpu else ['-crf', '18']
+        if mode == "long" and h > 1080:       # 1440p/4K play: as sharp as the source, not bigger than it (cq 18 gave 48 Mbps from a 28 Mbps recording)
+            quality_flags = (['-rc', 'vbr', '-cq', '21', '-b:v', '0'] if use_gpu else ['-crf', '20']) + ['-maxrate', '32M', '-bufsize', '64M']
         
         if filler_path and mode == "shorts":
             from engine.filler import build_filler_split_graph
@@ -3089,7 +3119,7 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
         cmd = [
             ffmpeg_exe, '-y'] + input_args + [
             '-t', str(duration)] + filter_args + [
-            '-r', '30', # 🟢 FORCE 30FPS: Standardize extraction to prevent stuttering in MoviePy & match Remotion
+            '-r', f'{fps:g}', # one steady rate: 30 for Shorts (matches Remotion), the source's (up to 60) for the highlights video
             '-c:v', target_codec, '-preset', target_preset,
         ] + quality_flags + [
             '-pix_fmt', 'yuv420p',
@@ -3170,6 +3200,13 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
 
         # Fast path: FFmpeg joins the segments, crossfades them and (optionally) burns the captions in one encode.
         # MoviePy's per-frame compositing needed ~14 minutes for a 5 minute reel. MoviePy stays as the fallback below.
+        if highlights and highlights[0].get("full") and not reel_captions:
+            for clip in clips: clip.close()
+            if join_copy(seg_paths, out):        # hours of play: joined as they are, no second encode
+                print(f"[Log] Full play video joined without re-encoding: {out}")
+                extracted_files.append(out)
+                return extracted_files
+            clips = [VideoFileClip(p) for p in seg_paths]
         try:
             from engine.reel_captions import ass_document, reel_words, render_reel
             from engine.transitions import xfade_names
@@ -3183,7 +3220,7 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
             ff_codec = 'h264_nvenc' if use_gpu else codec
             ff_params = ['-rc', 'vbr', '-cq', '18', '-b:v', '0'] if use_gpu else ['-crf', '18']
             if render_reel(seg_paths, [p[2] for p in parts], out, xf=ff_xf, ass_path=ass_path, codec=ff_codec,
-                           quality_params=ff_params, workdir=output_dir,
+                           quality_params=ff_params, workdir=output_dir, fps=fps,
                            transitions=xfade_names(transitions, len(parts))):
                 for clip in clips: clip.close()
                 print(f"[Log] Highlight reel rendered with FFmpeg: {out}")
@@ -3211,7 +3248,7 @@ def extract_segments(source_path, highlights, transcript_path, output_dir, mode=
         final_threads = 1 if use_gpu else 8
         quality_params = ['-rc', 'vbr', '-cq', '18', '-b:v', '0'] if use_gpu else ['-crf', '18']
         plain_out = os.path.join(output_dir, "highlight_reel_plain.mp4") if reel_captions else out
-        final_reel.write_videofile(plain_out, fps=30, preset=preset, threads=final_threads, codec=encode_codec, ffmpeg_params=quality_params)
+        final_reel.write_videofile(plain_out, fps=fps, preset=preset, threads=final_threads, codec=encode_codec, ffmpeg_params=quality_params)
         for clip in clips: clip.close()
         if reel_captions:
             # Words go in with one FFmpeg pass (an ASS file) instead of a MoviePy layer per word, which took ~24 min per 4 min

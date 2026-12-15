@@ -94,12 +94,12 @@ def _ffmpeg():
     return find()
 
 
-def build_command(ffmpeg, video, hook, output, has_audio=True):
+def build_command(ffmpeg, video, hook, output, has_audio=True, fps=30):
     """FFmpeg command: [teaser = hook range of the clip] + [the whole clip], re-encoded once."""
     t0, t1 = hook["start"], hook["end"]
     d = t1 - t0
-    v = (f"[0:v]split=2[va][vb];[va]trim=start={t0:.3f}:end={t1:.3f},setpts=PTS-STARTPTS,fps=30[v0];"
-         f"[vb]setpts=PTS-STARTPTS,fps=30[v1];")
+    v = (f"[0:v]split=2[va][vb];[va]trim=start={t0:.3f}:end={t1:.3f},setpts=PTS-STARTPTS,fps={fps:g}[v0];"
+         f"[vb]setpts=PTS-STARTPTS,fps={fps:g}[v1];")
     if has_audio:
         a = (f"[0:a]asplit=2[aa][ab];[aa]atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS,"
              f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, d - 0.08):.3f}:d=0.08[a0];[ab]asetpts=PTS-STARTPTS[a1];"
@@ -130,7 +130,9 @@ def apply_to_clip(video, words, hint=None, score_fn=None, max_total=MAX_TOTAL):
         banner = subprocess.run([ffmpeg, "-i", video], capture_output=True, text=True).stderr
         tmp = os.path.join(os.path.dirname(os.path.abspath(video)), f".coldopen_{os.getpid()}_{os.path.basename(video)}")
         try:
-            res = subprocess.run(build_command(ffmpeg, video, hook, tmp, has_audio=bool(re.search(r"Audio:", banner))),
+            rate = re.search(r"([\d.]+) fps", banner)
+            res = subprocess.run(build_command(ffmpeg, video, hook, tmp, has_audio=bool(re.search(r"Audio:", banner)),
+                                               fps=float(rate.group(1)) if rate else 30),
                                  capture_output=True, text=True)
             if res.returncode != 0 or not os.path.isfile(tmp) or os.path.getsize(tmp) < 1000:
                 print(f"[Warning] Cold open failed: {res.stderr[-300:].strip()}")
