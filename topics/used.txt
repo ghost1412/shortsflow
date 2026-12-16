@@ -12,3 +12,4 @@ How does Hawking radiation work? | https://en.wikipedia.org/wiki/Hawking_radiati
 How does a refrigerator keep food cold? | https://en.wikipedia.org/wiki/Refrigerator
 How does a lithium‑ion battery store and release energy? | https://en.wikipedia.org/wiki/Lithium-ion_battery
 How does a carbon fiber composite achieve its strength? | https://en.wikipedia.org/wiki/Carbon_fiber_reinforced_polymer
+Why do objects float in water? | https://en.wikipedia.org/wiki/Buoyancy
