@@ -11,3 +11,4 @@ How does a laser produce coherent light? | https://en.wikipedia.org/wiki/Laser
 How does Hawking radiation work? | https://en.wikipedia.org/wiki/Hawking_radiation
 How does a refrigerator keep food cold? | https://en.wikipedia.org/wiki/Refrigerator
 How does a lithium‑ion battery store and release energy? | https://en.wikipedia.org/wiki/Lithium-ion_battery
+How does a carbon fiber composite achieve its strength? | https://en.wikipedia.org/wiki/Carbon_fiber_reinforced_polymer
