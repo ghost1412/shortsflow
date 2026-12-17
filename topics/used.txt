@@ -13,3 +13,4 @@ How does a refrigerator keep food cold? | https://en.wikipedia.org/wiki/Refriger
 How does a lithium‑ion battery store and release energy? | https://en.wikipedia.org/wiki/Lithium-ion_battery
 How does a carbon fiber composite achieve its strength? | https://en.wikipedia.org/wiki/Carbon_fiber_reinforced_polymer
 Why do objects float in water? | https://en.wikipedia.org/wiki/Buoyancy
+How does a nuclear magnetic resonance (NMR) machine work? | https://en.wikipedia.org/wiki/Nuclear_magnetic_resonance
