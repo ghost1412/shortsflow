@@ -14,3 +14,4 @@ How does a lithium‑ion battery store and release energy? | https://en.wikipedi
 How does a carbon fiber composite achieve its strength? | https://en.wikipedia.org/wiki/Carbon_fiber_reinforced_polymer
 Why do objects float in water? | https://en.wikipedia.org/wiki/Buoyancy
 How does a nuclear magnetic resonance (NMR) machine work? | https://en.wikipedia.org/wiki/Nuclear_magnetic_resonance
+How does a transistor work? | https://en.wikipedia.org/wiki/Transistor
