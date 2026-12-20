@@ -15,3 +15,4 @@ How does a carbon fiber composite achieve its strength? | https://en.wikipedia.o
 Why do objects float in water? | https://en.wikipedia.org/wiki/Buoyancy
 How does a nuclear magnetic resonance (NMR) machine work? | https://en.wikipedia.org/wiki/Nuclear_magnetic_resonance
 How does a transistor work? | https://en.wikipedia.org/wiki/Transistor
+How does a lithium polymer battery work? | https://en.wikipedia.org/wiki/Lithium_polymer_battery
