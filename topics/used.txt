@@ -18,3 +18,4 @@ How does a transistor work? | https://en.wikipedia.org/wiki/Transistor
 How does a lithium polymer battery work? | https://en.wikipedia.org/wiki/Lithium_polymer_battery
 Why do we see a full moon only once a month? | https://en.wikipedia.org/wiki/Lunar_phase
 Why does glass become stronger when it is tempered? | https://en.wikipedia.org/wiki/Tempered_glass
+How does a quartz crystal oscillator keep time? | https://en.wikipedia.org/wiki/Crystal_oscillator
