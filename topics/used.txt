@@ -21,3 +21,4 @@ Why does glass become stronger when it is tempered? | https://en.wikipedia.org/w
 How does a quartz crystal oscillator keep time? | https://en.wikipedia.org/wiki/Crystal_oscillator
 Why do cats' whiskers help them navigate? | https://en.wikipedia.org/wiki/Whiskers
 How does a microwave oven work? | https://en.wikipedia.org/wiki/Microwave_oven
+How does a magnetic resonance imaging (MRI) scanner work? | https://en.wikipedia.org/wiki/Magnetic_resonance_imaging
