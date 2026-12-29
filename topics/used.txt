@@ -24,3 +24,4 @@ How does a microwave oven work? | https://en.wikipedia.org/wiki/Microwave_oven
 How does a magnetic resonance imaging (MRI) scanner work? | https://en.wikipedia.org/wiki/Magnetic_resonance_imaging
 How does a 3D printer create objects? | https://en.wikipedia.org/wiki/3D_printing
 How does a heat pump work? | https://en.wikipedia.org/wiki/Heat_pump
+Why do objects appear to fall at the same rate regardless of mass? | https://en.wikipedia.org/wiki/Equivalence_principle
