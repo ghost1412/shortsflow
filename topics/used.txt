@@ -25,3 +25,4 @@ How does a magnetic resonance imaging (MRI) scanner work? | https://en.wikipedia
 How does a 3D printer create objects? | https://en.wikipedia.org/wiki/3D_printing
 How does a heat pump work? | https://en.wikipedia.org/wiki/Heat_pump
 Why do objects appear to fall at the same rate regardless of mass? | https://en.wikipedia.org/wiki/Equivalence_principle
+How does a diesel engine achieve combustion without spark plugs? | https://en.wikipedia.org/wiki/Diesel_engine
