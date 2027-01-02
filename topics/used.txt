@@ -28,3 +28,4 @@ Why do objects appear to fall at the same rate regardless of mass? | https://en.
 How does a diesel engine achieve combustion without spark plugs? | https://en.wikipedia.org/wiki/Diesel_engine
 Why does superconductivity occur at low temperatures? | https://en.wikipedia.org/wiki/Superconductivity
 How does a digital camera capture an image? | https://en.wikipedia.org/wiki/Image_sensor
+How does a quantum dot emit light? | https://en.wikipedia.org/wiki/Quantum_dot
